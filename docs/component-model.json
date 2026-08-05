@@ -1,0 +1,76 @@
+{
+  "$meta": {
+    "description": "Sitekit component model across three sources of truth: Figma (design), Confluence (spec), Drupal (build). Figma is source of truth for anything visual.",
+    "figmaFileKey": "rI6VItwQ60fQCh11BshN11",
+    "confluenceSpace": "SITEKIT",
+    "confluenceSpaceId": "13467650",
+    "matrixPageId": "1893302365",
+    "conventions": {
+      "figmaNodeUrl": "dash form, e.g. 1844-28444 (Plugin API uses colon: 1844:28444)",
+      "figmaNode": "anchors to the component's Figma PAGE unless noted; hero variants anchor to their component node",
+      "status": "built = in the Drupal install profile; not-built = designed only (matrix Pipeline section)",
+      "name_drupal": "null where the machine name is not yet confirmed — not guessed"
+    },
+    "verified": "2026-08-05 against the live Figma file and Confluence SITEKIT space"
+  },
+  "components": [
+    { "category": "content-type", "name_figma": "Homepage", "name_confluence": "Homepage", "name_drupal": "homepage", "figmaNode": "1949-9398", "confluencePageId": "1893892099", "status": "built", "notes": "" },
+    { "category": "content-type", "name_figma": "Landing page", "name_confluence": "Landing Page", "name_drupal": null, "figmaNode": "1986-9457", "confluencePageId": "1893336174", "status": "built", "notes": "" },
+    { "category": "content-type", "name_figma": "Content Page", "name_confluence": "Content Page", "name_drupal": null, "figmaNode": "2219-2024", "confluencePageId": "1893466387", "status": "built", "notes": "" },
+    { "category": "content-type", "name_figma": "Listing Page", "name_confluence": "Listing Page", "name_drupal": null, "figmaNode": "1949-9396", "confluencePageId": "1893466414", "status": "built", "notes": "" },
+    { "category": "content-type", "name_figma": "News", "name_confluence": "News Article", "name_drupal": null, "figmaNode": "2841-10804", "confluencePageId": "1893531817", "status": "built", "notes": "Figma page named 'News'" },
+    { "category": "content-type", "name_figma": "Blogs", "name_confluence": "Blog", "name_drupal": null, "figmaNode": "2841-11588", "confluencePageId": "1893336147", "status": "built", "notes": "Figma page named 'Blogs'" },
+    { "category": "content-type", "name_figma": "Events", "name_confluence": "Event", "name_drupal": null, "figmaNode": "8699-30133", "confluencePageId": "1893466593", "status": "built", "notes": "Figma page named 'Events'; missing its Confluence spec widget" },
+    { "category": "content-type", "name_figma": "Person", "name_confluence": "Person", "name_drupal": null, "figmaNode": "8716-2827", "confluencePageId": "1893466566", "status": "built", "notes": "Figma page missing its Confluence spec widget" },
+
+    { "category": "block", "name_figma": "Navigation", "name_confluence": "Nav Bar", "name_drupal": null, "figmaNode": "481-29631", "confluencePageId": "1893302389", "status": "built", "variants": "Menu style Standard / Multistep (level 1, level 2); Hamburger desktop/mobile; Open/Closed; Ancillary links 768+", "notes": "Was 'Header and menus'" },
+    { "category": "block", "name_figma": "Footer", "name_confluence": "Footer", "name_drupal": null, "figmaNode": "1844-28438", "confluencePageId": "1893302416", "status": "built", "notes": "" },
+    { "category": "block", "name_figma": "Breadcrumb", "name_confluence": "Breadcrumb", "name_drupal": null, "figmaNode": "1986-9459", "confluencePageId": "1893466441", "status": "built", "variants": "Responsive 768+ (full / condensed)", "notes": "" },
+    { "category": "block", "name_figma": "Hero blocks", "name_confluence": "Heroes", "name_drupal": null, "figmaNode": "1844-28439", "confluencePageId": "1893531844", "status": "built",
+      "children": [
+        { "name": "Banner Hero", "figmaNode": "7181-1932", "confluencePageId": "1911816253", "variants": "single style; media image/video" },
+        { "name": "Content Hero", "figmaNode": "7181-2025", "confluencePageId": "1910899025", "variants": "Media top; Summary on/off" },
+        { "name": "2 Column Hero", "figmaNode": "7181-2293", "confluencePageId": "1910866299", "variants": "Media left/right" },
+        { "name": "Home Hero", "figmaNode": "7175-25673", "confluencePageId": "1911816280", "variants": "Media top; ambient/background video; Homepage only" }
+      ], "notes": "" },
+    { "category": "block", "name_figma": "Social media share", "name_confluence": "Social media share", "name_drupal": null, "figmaNode": "2841-6666", "confluencePageId": "1893531871", "status": "built", "notes": "" },
+    { "category": "block", "name_figma": "Intro block", "name_confluence": "Intros", "name_drupal": null, "figmaNode": "1844-28440", "confluencePageId": "1893466468", "status": "built", "variants": "State Default/Blog/CTA/Stat; Author image; Profile", "notes": "" },
+    { "category": "block", "name_figma": "In This Section", "name_confluence": "In This Section", "name_drupal": null, "figmaNode": "1986-9460", "confluencePageId": "1893564630", "status": "not-built", "variants": "Button size Large/Small", "notes": "" },
+    { "category": "block", "name_figma": "Jump links", "name_confluence": "Jump links", "name_drupal": null, "figmaNode": "1844-28442", "confluencePageId": "1893269628", "status": "not-built", "variants": "single horizontal bar; State Open (default) / Closed (pinned); scroll progress indicator", "notes": "" },
+    { "category": "block", "name_figma": "Alert bar", "name_confluence": "Alert bar", "name_drupal": null, "figmaNode": "1844-28443", "confluencePageId": "1893597353", "status": "built", "variants": "Warning level Low/Medium/High; Position above-header / fixed-bottom", "notes": "" },
+    { "category": "block", "name_figma": "Related block", "name_confluence": "Related content", "name_drupal": null, "figmaNode": "8699-32152", "confluencePageId": "1905852417", "status": "built", "notes": "Fixed above footer; Figma page missing its Confluence spec widget" },
+    { "category": "block", "name_figma": "Filters/Search", "name_confluence": "Filters / Search", "name_drupal": null, "figmaNode": "2286-146624", "confluencePageId": "1893302443", "status": "built", "variants": "Search-results states Default/Filter/Filtered", "notes": "Boosted items are normal teasers labelled 'boosted' (no distinct design)" },
+    { "category": "block", "name_figma": "Pagination", "name_confluence": "Pagination", "name_drupal": null, "figmaNode": "2867-45472", "confluencePageId": "1893892126", "status": "built", "variants": "Responsive 768+", "notes": "" },
+
+    { "category": "content-slice", "name_figma": "Rich text slice", "name_confluence": "Rich text", "name_drupal": "slice_content", "figmaNode": "1844-28444", "confluencePageId": "1893466495", "status": "built", "variants": "Layout 2 column / Single column (single-column pending build); embeds Quote, Stat, Image Embed, Ordered/Unordered List, Table, Button List (1/2/3)", "notes": "Rich Text = Content in Drupal" },
+    { "category": "content-slice", "name_figma": "Accordion slice", "name_confluence": "Accordion", "name_drupal": null, "figmaNode": "1844-28445", "confluencePageId": "1893859524", "status": "built", "variants": "Layout 2 column / Centred (pending build); optional first-open, expand-all, back-to-top", "notes": "" },
+    { "category": "content-slice", "name_figma": "Quote slice", "name_confluence": "Quote", "name_drupal": "slice_testimonial", "figmaNode": "1844-28452", "confluencePageId": "1893237029", "status": "built", "variants": "Image on/off; attribution optional", "notes": "Variant 'Quote carousel' at Figma 8857-45542 (component), not built. Drupal: slice_testimonial." },
+    { "category": "content-slice", "name_figma": "Process slice", "name_confluence": "Process", "name_drupal": null, "figmaNode": "8553-6437", "confluencePageId": "1893302470", "status": "built", "variants": "2 / 3 / 4 items", "notes": "" },
+    { "category": "content-slice", "name_figma": "Statistics slice", "name_confluence": "Statistics", "name_drupal": null, "figmaNode": "2251-5256", "confluencePageId": "1893531898", "status": "built", "variants": "Count 2/3/4/6/8; count-up animation", "notes": "Variant 'Vertical statistics slice' at Figma 8857-51041 (component), not built." },
+    { "category": "content-slice", "name_figma": "Timeline slice", "name_confluence": "Timeline", "name_drupal": null, "figmaNode": "1844-28454", "confluencePageId": "1893531925", "status": "built", "variants": "repeatable items", "notes": "" },
+    { "category": "content-slice", "name_figma": "Icon slice", "name_confluence": "Icon", "name_drupal": null, "figmaNode": "8741-21951", "confluencePageId": "1907130436", "status": "not-built", "variants": "2–8 items; layouts 3/4/6-up, grid", "notes": "Pipeline" },
+
+    { "category": "teaser-slice", "name_figma": "Teaser slice", "name_confluence": "Teasers", "name_drupal": null, "figmaNode": "717-27010", "confluencePageId": "1893859551", "status": "built", "variants": "2/3/4-up; hover; grid or carousel", "notes": "" },
+    { "category": "teaser-slice", "name_figma": "Teaser carousel slice", "name_confluence": "Teaser carousel", "name_drupal": null, "figmaNode": "8881-1612", "confluencePageId": "1914339406", "status": "not-built", "variants": "carousel presentation of the Teasers slice", "notes": "Pipeline" },
+    { "category": "teaser-slice", "name_figma": "Text only teaser slice", "name_confluence": "Text only teaser", "name_drupal": "slice_teaser_text_only", "figmaNode": "8887-2706", "confluencePageId": "1914798206", "status": "not-built", "variants": "like Teasers but no images; 2/3/4-up", "notes": "Figma page missing its Confluence spec widget" },
+    { "category": "teaser-slice", "name_figma": "News feed slice", "name_confluence": "News feed", "name_drupal": null, "figmaNode": "1844-28707", "confluencePageId": "1893564711", "status": "not-built", "variants": "fixed central lead + scrolling column of 5; mobile stacks; CMS can override lead", "notes": "Was 'News teaser'" },
+    { "category": "teaser-slice", "name_figma": "Event teaser slice", "name_confluence": "Events teaser", "name_drupal": null, "figmaNode": "7228-13102", "confluencePageId": "1893728545", "status": "built", "variants": "2/3/4-up; auto vs taxonomy-filtered feed (config)", "notes": "" },
+    { "category": "teaser-slice", "name_figma": "People slice", "name_confluence": "Person teaser", "name_drupal": null, "figmaNode": "1844-28708", "confluencePageId": "1893237083", "status": "built", "variants": "people teaser linking to profile pages", "notes": "Contrast with Contact list (does not link out)" },
+    { "category": "teaser-slice", "name_figma": "List teaser slice", "name_confluence": "List teaser", "name_drupal": null, "figmaNode": "1844-28709", "confluencePageId": "1893466522", "status": "not-built", "variants": "vertical list, title+summary+image; hover; no numbering/metadata", "notes": "Pipeline" },
+    { "category": "teaser-slice", "name_figma": "Listing slice", "name_confluence": "Listing", "name_drupal": null, "figmaNode": "1844-28453", "confluencePageId": "1893597380", "status": "built", "variants": "Filtered listing on/off; per-content-type presets are config", "notes": "" },
+    { "category": "teaser-slice", "name_figma": "Search and results slice", "name_confluence": "Search results", "name_drupal": null, "figmaNode": "1986-9440", "confluencePageId": "1893269655", "status": "built", "variants": "generic multi-faceted filter + search field", "notes": "" },
+
+    { "category": "form-cta", "name_figma": "CTA slice", "name_confluence": "CTA", "name_drupal": null, "figmaNode": "1844-28446", "confluencePageId": "1893892153", "status": "built", "variants": "Image on/off × Left-aligned (centred default)", "notes": "" },
+    { "category": "form-cta", "name_figma": "Contact slice", "name_confluence": "Contact slice", "name_drupal": null, "figmaNode": "8871-32009", "confluencePageId": "1893302497", "status": "not-built", "variants": "free-form 'Contact us' block (copy, phone, email, social)", "notes": "Pipeline" },
+    { "category": "form-cta", "name_figma": "Contact list slice", "name_confluence": "Contact list", "name_drupal": null, "figmaNode": "2266-32346", "confluencePageId": "1913913371", "status": "not-built", "variants": "contact cards (name, image on/off, description, email, phone)", "notes": "Does NOT link out; Pipeline" },
+    { "category": "form-cta", "name_figma": "Webform slice", "name_confluence": "Webform", "name_drupal": null, "figmaNode": "2747-58283", "confluencePageId": "1893892207", "status": "built", "variants": "native or embedded form; config only", "notes": "" },
+
+    { "category": "media-slice", "name_figma": "Media slice", "name_confluence": "Media", "name_drupal": null, "figmaNode": "1844-28447", "confluencePageId": "1893564657", "status": "built", "variants": "Media type image / video (16:9) / shorts (portrait); two-column (50/50) default, stacks at 320; Full-width variant", "notes": "" },
+    { "category": "media-slice", "name_figma": "Media carousel slice", "name_confluence": "Gallery", "name_drupal": null, "figmaNode": "1844-28640", "confluencePageId": "1893564684", "status": "built", "variants": "Carousel / Lightbox", "notes": "" },
+    { "category": "media-slice", "name_figma": "Object embed slice", "name_confluence": "Object embed", "name_drupal": null, "figmaNode": "1986-9438", "confluencePageId": "1893892180", "status": "built", "variants": "single component; embed asset restricted to admins", "notes": "" },
+    { "category": "media-slice", "name_figma": "Logo slice", "name_confluence": "Logo", "name_drupal": null, "figmaNode": "2294-154068", "confluencePageId": "1893237056", "status": "built", "variants": "2/3/4 logos (max 4); SVG preferred", "notes": "" },
+    { "category": "media-slice", "name_figma": "Document Download slice", "name_confluence": "Document Download", "name_drupal": null, "figmaNode": "2297-161589", "confluencePageId": "1893302524", "status": "built", "variants": "Image on/off per item", "notes": "" },
+
+    { "category": "pipeline", "name_figma": null, "name_confluence": "Map slice", "name_drupal": null, "figmaNode": null, "confluencePageId": "1896873994", "status": "not-built", "variants": "interactive map embed (locations/directions)", "notes": "Pipeline stub — Figma design and spec to follow" }
+  ]
+}

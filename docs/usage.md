@@ -1,0 +1,122 @@
+# Usage — re-theming a fork, composing pages, new components
+
+The primary job this repo supports: **take a duplicate of the Sitekit master and
+re-skin it to match a visual reference** (a concept design, a live website, or a
+prototype) by editing **variables only** — never the file structure.
+
+## Re-theming a fork from a visual reference
+
+The neutral master is a wireframe. Re-branding is a **token operation**: change
+what the tokens resolve to, and every component re-skins itself. If you find
+yourself restyling individual nodes, stop — change the token instead.
+
+### 1. Duplicate the master
+Duplicate `Sitekit with Variables`. Everything below happens in the copy.
+
+### 2. Read the reference
+From the concept / live site / prototype, extract: the **brand colour(s)** and
+supporting palette, the **fonts** (heading / body), the **feel** of corners,
+borders and spacing (tight vs airy), and any **dark theme**.
+
+### 3. Colour — the one-alias re-brand
+1. In `Tailwind colours (Primitive tokens)`, **add the brand primitive(s)** you
+   pulled from the reference (e.g. a `Brand/Blue 500`, or a full ramp). Keep the
+   `Mono/*` and `System/*` primitives.
+2. **Re-point `Accent (brand)`** (in `Colours (semantic)`) at the new brand
+   primitive, for Light and Dark. That single change flows the brand through
+   every component.
+3. Adjust the neutral semantic tokens (`Primary BG`, `Type/Heading`, `Type/Body`,
+   `Primary/Secondary Border`, `Neutral`) if the reference's greys/contrast
+   differ. Leave `System colours/*` unless the reference redefines success/error.
+   See [colours.md](colours.md).
+
+### 4. Typography
+Change the six `Typography` tokens — `Heading/Font` + `Heading/Weight`,
+`Body/*`, `Caption/*` — to the reference's fonts. If the reference's type scale
+differs, adjust the `Font/Size/*` values in the `Breakpoint` collection (keep the
+`[H1]…[H6]` role mapping). See [typography.md](typography.md).
+
+### 5. Shape & spacing feel
+Tune in the `Breakpoint` collection: `Corner radius/*` (sharp vs rounded),
+`Borders/*` (hairline vs heavy), and the `Spacing/Scale/*` / `Spacing/Padding/*`
+values (dense vs airy). Because these are fluid, set each across all four
+breakpoint modes. See [spacing.md](spacing.md).
+
+### 6. Choose variants, don't rebuild
+If the reference favours outline buttons, media-left heroes, 3-up teasers, etc.,
+select the matching **variant** on the instances. Only build a new component if
+the reference needs something the catalogue genuinely lacks (see below).
+
+### 7. Verify by switching modes
+Flip the root frame between Light/Dark and across the four breakpoints. If a
+component doesn't re-skin, it has a **hardcoded value or a primitive binding** —
+fix the binding, don't patch the node.
+
+### What you must NOT change when re-theming
+- ❌ Component / variant **structure**, names, or the `Molecule` pattern.
+- ❌ **Bindings** — don't unbind a token to paste a raw hex/px.
+- ❌ The **collections, modes, or token names** — forks stay swappable because
+  the shape is constant. (Add primitives and theme modes; don't rename the spine.)
+
+## Composing a page
+
+1. Create a FRAME at 1280, VERTICAL auto-layout, hug height, fixed width.
+2. Set **Colours mode** (Light / Dark) and **Breakpoint mode** (1280) on the frame.
+3. Drop in instances of Blocks and Slices from their pages.
+4. Convert to a COMPONENT (`figma.createComponentFromNode(frame)`).
+5. Preview responsively as instances at 320 / 768 / 1280 / 1920.
+
+## Choosing the right token
+
+| You need… | Bind to |
+|---|---|
+| Heading colour | `Type/Heading` |
+| Body colour | `Type/Body` |
+| Themed/brand surface | `Primary BG` (or `Accent (brand)` for the accent itself) |
+| Muted surface | `Secondary BG` |
+| A border | `Primary Border` / `Secondary Border` |
+| The accent colour directly | `Accent (brand)` — never a primitive |
+| A button | the `Button` SET (`Primary/Secondary` × `State`) |
+| Reflowing column width | `Spacing/Column layouts/N-N-N-N` |
+| Vertical spacing in a stack | `Spacing/Scale/*` |
+| Section padding | `Spacing/Padding/Slice top bottom padding`, `…/Container padding (Margin)` |
+| Heading size | `Font/Size/* [Hn]` |
+| Corner radius | `Corner radius/Button` or `…/Teaser` |
+
+## Building a new component (only when the catalogue lacks it)
+
+1. Build at 1280 with auto-layout; bind widths to `Spacing/Column layouts/*`,
+   padding/gaps to `Spacing/*`, colours to semantic tokens, text to `Font/Size/*`.
+2. If it repeats, split into a wrapper + `Molecule`.
+3. Build `Default` fully tokenised, then duplicate → `State=Hover` / `Pressed` /
+   `Disabled`, rebinding to the matching state tokens
+   (`Button/*/Hover/*`, `Global interactions/*`).
+4. `figma.combineAsVariants([...], parent)` and name the axes per
+   [components.md](components.md).
+
+## Don'ts
+
+- ❌ Don't bind components to primitives (`Mono/*`, `System/*`) — go through
+  semantic tokens. Only `Accent (brand)` touches a brand primitive.
+- ❌ Don't use `Accent (brand)` for text — text uses `Type/Heading` / `Type/Body`.
+- ❌ Don't hardcode px for spacing / font size / radius — use fluid tokens.
+- ❌ Don't create per-breakpoint copies of a component — one master, fluid tokens
+  (add a `768+`-style variant only when layout must restructure).
+- ❌ Don't rename collections, modes or tokens in a fork — it breaks swappability.
+
+## Inspecting / dumping variables (Plugin API)
+
+```js
+const cols = await figma.variables.getLocalVariableCollectionsAsync();
+const all  = await figma.variables.getLocalVariablesAsync(); // all types
+// Resolve a variable at a mode, following aliases:
+async function resolve(v, modeId) {
+  const val = v.valuesByMode[modeId];
+  if (val && val.type === 'VARIABLE_ALIAS')
+    return resolve(await figma.variables.getVariableByIdAsync(val.id), modeId);
+  return val; // {r,g,b} for colours, number for floats, string for typography
+}
+```
+
+Regenerate `docs/tokens.json` this way after any variable change so the repo
+stays an accurate mirror of the file.
