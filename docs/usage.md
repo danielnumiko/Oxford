@@ -2,13 +2,21 @@
 
 The primary job this repo supports: **take a duplicate of the Sitekit master and
 re-skin it to match a visual reference** (a concept design, a live website, or a
-prototype) by editing **variables only** — never the file structure.
+prototype). Work in two layers: a **token re-theme** (swap what the variables
+resolve to — every component re-skins itself) and **bespoke front-end design** on
+top (push layout, composition and styling to make the site distinctive). Both are
+expected. What stays fixed is **function** — a component's behaviour, CMS fields
+and variants must match the spec so the Drupal build is unaffected. See the
+[Philosophy](../README.md#philosophy--a-starting-point-not-a-template).
 
 ## Re-theming a fork from a visual reference
 
-The neutral master is a wireframe. Re-branding is a **token operation**: change
-what the tokens resolve to, and every component re-skins itself. If you find
-yourself restyling individual nodes, stop — change the token instead.
+The neutral master is a wireframe. The **brand** re-theme is a token operation:
+change what the tokens resolve to and every component re-skins itself. For global
+brand values (colour, type, spacing feel) change the **token**, not individual
+nodes — otherwise the fork drifts and stops being coherent. (Bespoke front-end
+styling to differentiate is a separate, encouraged step — see "Then push the
+front-end" below.)
 
 ### 1. Duplicate the master
 Duplicate `Sitekit with Variables`. Everything below happens in the copy.
@@ -52,11 +60,26 @@ Flip the root frame between Light/Dark and across the four breakpoints. If a
 component doesn't re-skin, it has a **hardcoded value or a primitive binding** —
 fix the binding, don't patch the node.
 
-### What you must NOT change when re-theming
-- ❌ Component / variant **structure**, names, or the `Molecule` pattern.
-- ❌ **Bindings** — don't unbind a token to paste a raw hex/px.
-- ❌ The **collections, modes, or token names** — forks stay swappable because
-  the shape is constant. (Add primitives and theme modes; don't rename the spine.)
+### Then push the front-end to stand out
+The token re-theme gets you on-brand; the differentiation comes from the
+front-end. Beyond the tokens, restyle **freely** to match the concept — change
+layouts and composition, adjust padding and whitespace, add boxes, borders,
+dividers and background treatments, play with overlap and rhythm. Sitekit is a
+starting point, not a template; push this as far as the brand or concept wants.
+
+### The one limit — keep function intact
+Push styling right up to the line where **function** would change (and start
+impacting Drupal config). That line is concrete: the **CMS fields** and
+**Behaviour** sections of each component's Confluence spec
+([sources-of-truth.md](sources-of-truth.md)) are its functional contract.
+
+- ✅ **Free (front-end):** layout, composition, spacing, padding, colour, type,
+  borders, boxes, dividers, image treatment.
+- ❌ **Off-limits without back-end consideration:** changing a component's CMS
+  fields, behaviour, or what a variant *means*; adding functionality it doesn't
+  have; hardcoding a raw hex/px for a *global brand value* instead of the token
+  (the fork should stay coherent); renaming the collections/modes/token names
+  (keeps forks swappable).
 
 ## Composing a page
 
