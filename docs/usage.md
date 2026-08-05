@@ -106,16 +106,30 @@ impacting Drupal config). That line is concrete: the **CMS fields** and
 | Heading size | `Font/Size/* [Hn]` |
 | Corner radius | `Corner radius/Button` or `…/Teaser` |
 
-## Building a new component (only when the catalogue lacks it)
+## Building a new component (only when the catalogue genuinely lacks it)
 
-1. Build at 1280 with auto-layout; bind widths to `Spacing/Column layouts/*`,
-   padding/gaps to `Spacing/*`, colours to semantic tokens, text to `Font/Size/*`.
-2. If it repeats, split into a wrapper + `Molecule`.
-3. Build `Default` fully tokenised, then duplicate → `State=Hover` / `Pressed` /
+First check it's *really* new: a different **layout or styling** of an existing
+component is front-end freedom, not a new component (see the Philosophy in the
+[README](../README.md#philosophy--a-starting-point-not-a-template)). Build a new
+component only when the **function** itself is missing.
+
+0. **Confirm before building.** A new component is an addition to the system —
+   ask first. A genuinely new *functional* component (new behaviour or CMS
+   fields) needs back-end/spec consideration, not just design.
+1. **Put it on its own page**, in the section it belongs to (Blocks / Slices /
+   etc.), matching the file's existing page structure.
+2. Build at 1280 with auto-layout; bind **everything** to tokens — widths to
+   `Spacing/Column layouts/*`, padding/gaps to `Spacing/*`, colours to semantic
+   tokens, text to `Font/Size/*` + `Typography`, radius to `Corner radius/*`,
+   borders to `Borders/*`. Nothing hardcoded.
+3. If it repeats, split into a wrapper + `Molecule`.
+4. Build `Default` fully tokenised, then duplicate → `State=Hover` / `Pressed` /
    `Disabled`, rebinding to the matching state tokens
    (`Button/*/Hover/*`, `Global interactions/*`).
-4. `figma.combineAsVariants([...], parent)` and name the axes per
+5. `figma.combineAsVariants([...], parent)` and name the axes per
    [components.md](components.md).
+6. **Flag it clearly as a new addition** — never present it as an existing
+   Sitekit component.
 
 ## Don'ts
 
