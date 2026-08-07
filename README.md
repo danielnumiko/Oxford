@@ -63,6 +63,9 @@ colour, type, borders, decoration — is front-end, and free.
 | [docs/sources-of-truth.md](docs/sources-of-truth.md) | How each component maps across Figma / Confluence / Drupal; name reconciliations; build status |
 | [docs/component-model.json](docs/component-model.json) | Machine-readable component model (Figma node, Confluence pageId, Drupal name, status) |
 | [docs/tokens.json](docs/tokens.json) | Machine-readable dump of every variable, all modes |
+| [docs/imagery.md](docs/imagery.md) | Fallback image population — royalty-free (Pexels via `PEXELS_API_KEY`), placing images into Figma |
+
+> **Secrets:** never commit API keys. `tools/pexels-fetch.py` reads `PEXELS_API_KEY` from the environment — copy `.env.example` → `.env` (git-ignored) and set it there.
 
 ## Principles
 
