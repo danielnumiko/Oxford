@@ -95,7 +95,7 @@
       "page": "gar",
       "title": "Course page · DPhil in Biology, with the projects link",
       "w": 1920,
-      "x": 10800,
+      "x": 0,
       "y": 0
     },
     "gar-finder.dc.html": {
@@ -111,7 +111,7 @@
       "page": "gar",
       "title": "Research project page · closed",
       "w": 1920,
-      "x": 8100,
+      "x": 10800,
       "y": 0
     },
     "gar-project.dc.html": {
@@ -119,7 +119,7 @@
       "page": "gar",
       "title": "Research project page · with Phase 2 fields",
       "w": 1920,
-      "x": 0,
+      "x": 8100,
       "y": 0
     },
     "opt-a-open.dc.html": {

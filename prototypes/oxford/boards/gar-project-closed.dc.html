@@ -56,6 +56,21 @@ a:hover,a:focus-visible{text-decoration:none}
 .btn:active{background:var(--button-pressed-background);box-shadow:0 0 0 2px var(--button-pressed-border)}
 .btn.out:hover{background:transparent;color:var(--button-hover-background);border-color:var(--button-hover-border)}
 .btn.out:active{box-shadow:0 0 0 2px var(--button-pressed-border)}
+/* Accordion disclosure, done with a checkbox rather than script so it works
+   wherever the board is rendered. An item opens on its own; Expand all is
+   scoped to its panel with :has, so two accordions on a page stay apart. */
+.acc-x{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.acc-h{display:flex;justify-content:space-between;align-items:center;gap:22px;cursor:pointer}
+.acc-c{display:inline-flex;flex:none;line-height:0;transition:transform .15s ease}
+.acc-b{display:none}
+.acc-t:checked ~ .acc-b{display:block}
+.acc-t:checked ~ h3 .acc-c{transform:rotate(180deg)}
+.g:has(.xa:checked) .acc-b{display:block}
+.g:has(.xa:checked) .acc-c{transform:rotate(180deg)}
+.xa-h{display:inline-flex;align-items:center;gap:14px;cursor:pointer}
+.xa-track{width:39px;height:23px;border-radius:999px;background:var(--white);border:1px solid var(--body);display:inline-flex;align-items:center;padding:2px}
+.acc-k{width:17px;height:17px;border-radius:999px;background:var(--accent);transition:transform .15s ease}
+.xa:checked ~ .xa-track .acc-k{transform:translateX(16px)}
 .btn.dis,.btn.dis:hover,.btn.dis:active{background:var(--button-disabled-background);color:var(--button-disabled-text);box-shadow:none;cursor:not-allowed;pointer-events:none}
 .btn.dis>span{color:var(--button-disabled-icon)}
 .btn.out.dis,.btn.out.dis:hover{background:transparent;border-color:var(--button-disabled-border);color:var(--button-disabled-text)}

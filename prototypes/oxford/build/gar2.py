@@ -751,44 +751,57 @@ COLL_COURSES = [
 ]
 
 
+_ACC_N = [0]
+
+
 def _acc_item(title, body='', open_=False, flag=''):
-    flag = (flag or '').strip()
     """One accordion item, drawn to the live component: a full-width trigger
     row with the title left and the control right, 22px of padding above and
-    below, items separated by a single keyline."""
-    chev = ('<span style="flex:none;transform:rotate(180deg);line-height:0">'
-            if open_ else '<span style="flex:none;line-height:0">')
+    below, items separated by a single keyline.
+
+    The trigger is a label over a hidden checkbox, so the item really opens
+    and closes with no script. The label sits inside the h3 so the heading
+    keeps its level and the whole row stays clickable.
+    """
+    flag = (flag or '').strip()
+    _ACC_N[0] += 1
+    cid = 'a%d' % _ACC_N[0]
+    ctrl = (f'<span style="display:flex;align-items:center;gap:16px">{flag}'
+            if flag else '<span style="display:flex;align-items:center">')
     return (
         '<div style="padding:22px 0;border-top:1px solid var(--body)">'
-        '<div style="display:flex;justify-content:space-between;'
-        'align-items:center;gap:22px;cursor:pointer">'
-        f'<h3 style="margin:0;font-size:{T["m"]}px;font-weight:500;'
-        'font-family:inherit;'   # live's accordion heading is DM Sans, not the serif
-        f'color:var(--accent)">{esc(title)}</h3>'
-        + (f'<span style="display:flex;align-items:center;gap:16px">{flag}' if flag
-           else '<span style="display:flex;align-items:center">')
-        + chev + icon('chevron-down', 33, 'var(--accent)') + '</span></span>'
-        '</div>'
-        + (f'<div style="padding-top:22px">{body}</div>' if open_ and body else '')
+        '<input type="checkbox" class="acc-t acc-x" id="%s"%s>'
+        % (cid, ' checked' if open_ else '')
+        + f'<h3 style="margin:0;font-size:{T["m"]}px;font-weight:500;'
+          'font-family:inherit;'   # live's accordion heading is DM Sans, not the serif
+          f'color:var(--accent)">'
+          f'<label class="acc-h" for="{cid}"><span>{esc(title)}</span>'
+        + ctrl + '<span class="acc-c">'
+        + icon('chevron-down', 33, 'var(--accent)') + '</span></span></label>'
+          '</h3>'
+        + (f'<div class="acc-b" style="padding-top:22px">{body}</div>'
+           if body else '')
         + '</div>')
 
 
 def accordion(items, label=None, expand_all=True):
     """The live accordion: a keyline above the first item and below the last,
-    with the Expand all toggle sitting with the heading, not in the list."""
+    with the Expand all toggle sitting with the heading, not in the list.
+
+    The toggle is a checkbox inside its own label, and the sheet scopes its
+    effect to the surrounding .g with :has, so a page can carry more than one
+    accordion without one toggle opening the other.
+    """
     head = ''
     if label is not None:
         head = (_h2(label[0], label[1] if len(label) > 1 else '')
-                + '<div style="display:flex;align-items:center;gap:14px;'
-                  'margin-bottom:27px">'
-                + (f'<span style="font-size:{T["s"]}px;font-weight:500;'
-                   f'color:var(--themed-text)">Expand all</span>'
-                   '<span style="width:39px;height:23px;border-radius:999px;'
-                   'background:var(--white);border:1px solid var(--body);'
-                   'display:inline-flex;align-items:center;padding:2px">'
-                   '<span style="width:17px;height:17px;border-radius:999px;'
-                   'background:var(--accent)"></span></span>'
-                   if expand_all else '')
+                + '<div style="margin-bottom:27px">'
+                + ('<label class="xa-h">'
+                   '<input type="checkbox" class="xa acc-x">'
+                   f'<span style="font-size:{T["s"]}px;font-weight:500;'
+                   'color:var(--themed-text)">Expand all</span>'
+                   '<span class="xa-track"><span class="acc-k"></span></span>'
+                   '</label>' if expand_all else '')
                 + '</div>')
     return (head, '<div style="border-bottom:1px solid var(--body)">%s</div>'
             % ''.join(items))
