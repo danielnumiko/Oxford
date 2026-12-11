@@ -1026,7 +1026,7 @@ def course_page():
         crest=True, pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + strip + projects + about
+            + chrome.header() + hero + strip + about + projects
             + chrome.footer() + '</div>')
 
 
