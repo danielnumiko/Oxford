@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oxford research projects prototype</title>
+<meta name="claude:search" content="A clickable prototype of the Oxford
+University graduate research project pages, shown in a 1920 by 1080 desktop
+viewport that scales to fit the window. You walk the journey from a course
+page to the project finder, a project collection, and a research project page
+in both its open and closed states. It looks like the live ox.ac.uk graduate
+admissions site, in teal and gold.">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#1b1b1a;
+    font-family:"DM Sans",Helvetica,Arial,sans-serif;color:#e7e7e6}
+  /* A scaled element still takes up its unscaled box, so centring it with
+     grid or flex puts it in the wrong place once it is wider than the
+     window. Pin it to the middle and translate it back by half itself. */
+  #wrap{position:fixed;inset:0 0 44px 0;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+    transform-origin:center center;
+    background:#fff;box-shadow:0 10px 60px rgba(0,0,0,.55)}
+  #stage iframe{width:1920px;height:1080px;border:0;display:block}
+  #bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;
+    align-items:center;gap:18px;padding:0 18px;background:#262626;
+    border-top:1px solid #3d3d3c;font-size:13px}
+  #bar b{font-weight:500;color:#fff}
+  #bar span.sep{opacity:.35}
+  #bar .dim{opacity:.6}
+  button{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
+    border-radius:5px;padding:5px 11px;cursor:pointer}
+  button:hover{background:#4f504e}
+  button[disabled]{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <iframe id="f" src="gar-course.html" title="Prototype viewport"></iframe>
+</div></div>
+<div id="bar">
+  <button id="back" disabled>Back</button>
+  <button id="home">Start over</button>
+  <span class="sep">|</span>
+  <b id="where">Course page</b>
+  <span class="dim" id="hint">1920 &times; 1080 &mdash; scaled to fit</span>
+</div>
+<script>
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('wrap');
+  var frame = document.getElementById('f');
+  var where = document.getElementById('where');
+  var back = document.getElementById('back');
+  var history = [];
+
+  function fit() {
+    var s = Math.min(wrap.clientWidth / 1920, wrap.clientHeight / 1080, 1);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    document.getElementById('hint').textContent =
+      '1920 \u00d7 1080 \u2014 ' + Math.round(s * 100) + '%';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  frame.addEventListener('load', function () {
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { return; }
+    if (!doc) return;
+    var t = (doc.title || '').split(' | ')[0];
+    where.textContent = t;
+    var here = frame.contentWindow.location.pathname.split('/').pop();
+    if (history[history.length - 1] !== here) history.push(here);
+    back.disabled = history.length < 2;
+  });
+
+  back.addEventListener('click', function () {
+    if (history.length < 2) return;
+    history.pop();
+    var to = history.pop();
+    frame.src = to;
+  });
+  document.getElementById('home').addEventListener('click', function () {
+    history = [];
+    frame.src = 'gar-course.html';
+  });
+</script>
+</body>
+</html>
