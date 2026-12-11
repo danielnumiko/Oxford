@@ -417,8 +417,24 @@ def status_states():
         pad='%dpx 0' % PAD)
 
 
-def project_page():
-    hero_inner = (
+def project_hero(closed=False):
+    """The hero in one of its two states. A project that has closed keeps the
+    page and loses the action: the chip reads Closed and the button is
+    disabled rather than removed, so the deadline is still legible."""
+    if closed:
+        status = tag_closed('Closed')
+        action = ('<span class="btn dis" aria-disabled="true">Applications '
+                  'closed<span>' + icon('arrow-right', 18) + '</span></span>'
+                  + f'<span style="font-size:{T["s"]}px;line-height:1.4;'
+                    f'color:var(--body)">Closed {esc(P["deadline"])}</span>')
+    else:
+        status = tag('Accepting applications')
+        action = ('<a class="btn" href="#">Apply for this project<span>'
+                  + icon('arrow-right', 18) + '</span></a>'
+                  + f'<span style="font-size:{T["s"]}px;line-height:1.4;'
+                    f'color:var(--body)">Closes {esc(P["deadline"])}</span>')
+    return sec(
+        'Hero: title + summary|numiko:breadcrumb + numiko:hero',
         crumb(['Home', 'Admissions', 'Graduate', 'Courses', 'Research projects',
                P['title']])
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
@@ -426,20 +442,18 @@ def project_page():
         + f'<p style="font-size:{T["m"]}px;line-height:1.5;color:var(--body);'
           f'max-width:{MEASURE}px;margin:27px 0 0">{esc(P["summary"])}</p>'
         + '<div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:40px">'
-        + tag('Accepting applications')
+        + status
         + tag_outline(P['funding_status'])
         + tag_outline(P['collection'])
         + '</div>'
         + '<div style="display:flex;align-items:center;gap:27px;flex-wrap:wrap;'
-          'margin-top:40px">'
-        + '<a class="btn" href="#">Apply for this project<span>'
-        + icon('arrow-right', 18) + '</span></a>'
-        + f'<span style="font-size:{T["s"]}px;line-height:1.4;'
-          f'color:var(--body)">Closes {esc(P["deadline"])}</span>'
-        + ann_new() + '</div>')
-    hero = sec('Hero: title + summary|numiko:breadcrumb + numiko:hero',
-               hero_inner, ground='var(--primary)', dark=True,
-               pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
+          'margin-top:40px">' + action + ann_new() + '</div>',
+        ground='var(--primary)', dark=True,
+        pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
+
+
+def project_page():
+    hero = project_hero()
 
     # the gold contents strip the live page carries. --primary is gold in the
     # graduate light scope, so this is the token, not a painted-in colour.
@@ -545,7 +559,7 @@ def project_page():
         pad='0 0 %dpx' % PAD)
 
     return ('<div data-theme="graduate">'
-            + hero + strip + status_states() + keyfacts + body + cta + notice + '</div>')
+            + hero + strip + keyfacts + body + cta + notice + '</div>')
 
 
 # ============================== board 2: the project finder ============
@@ -1055,3 +1069,43 @@ def course_page():
 
     return ('<div data-theme="graduate">'
             + hero + link_block + modules_now + options + '</div>')
+
+
+# ============================== board 4: the closed state ==============
+
+def project_closed():
+    """The same page once its deadline has passed. Cropped to the only part
+    that differs, the way the page-reproduction boards on this canvas are
+    cropped: a window onto a longer page, not a shorter page."""
+    strip = sec('Section menu|nav in block-numiko-mainpagecontent',
+                '<span style="display:inline-flex;align-items:center;gap:10px;'
+                f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
+                'Show contents' + icon('chevron-down', 18) + '</span>',
+                ground='var(--primary)', pad='18px 0')
+    note = sec(
+        'Note|annotation',
+        measure('<div style="border:1px solid var(--border);border-radius:6px;'
+                'padding:33px;background:var(--white)">'
+                '<div style="display:flex;align-items:center;gap:14px;'
+                'margin-bottom:14px">'
+                f'<strong style="font-size:{T["s"]}px;color:var(--accent)">'
+                'Closed</strong>' + ann_new()
+                + ' ' + ann_unresolved('Button label is 1.57:1 - readable?')
+                + '</div>'
+                f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
+                'color:var(--body)">The status follows the deadline rather '
+                'than being set by hand. Everything below the hero is '
+                'unchanged, which is the point: the project stays readable '
+                'after it closes, and only the action goes away. The button '
+                'is disabled rather than removed so the deadline keeps its '
+                'context.</p>'
+                f'<p style="margin:16px 0 0;font-size:{T["s"]}px;'
+                'line-height:1.6;color:var(--body)">Oxford\'s own disabled '
+                'colours put the button label at 1.57:1 against its fill, '
+                'which is below the point of being readable. Accessibility '
+                'rules exempt disabled controls, so it passes, but the chip '
+                'and the date are carrying the meaning here, not the '
+                'button.</p></div>'),
+        pad='%dpx 0' % PAD)
+    return ('<div data-theme="graduate">'
+            + project_hero(closed=True) + strip + note + '</div>')

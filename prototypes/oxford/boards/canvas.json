@@ -98,8 +98,16 @@
       "x": 2700,
       "y": 0
     },
+    "gar-project-closed.dc.html": {
+      "h": 1124,
+      "page": "gar",
+      "title": "Research project page · closed",
+      "w": 1920,
+      "x": 8100,
+      "y": 0
+    },
     "gar-project.dc.html": {
-      "h": 5773,
+      "h": 5038,
       "page": "gar",
       "title": "Research project page · with Phase 2 fields",
       "w": 1920,
@@ -3325,7 +3333,8 @@
     "pat-k2-disclose.dc.html",
     "gar-project.dc.html",
     "gar-finder.dc.html",
-    "gar-collection.dc.html"
+    "gar-collection.dc.html",
+    "gar-project-closed.dc.html"
   ],
   "pages": [
     {

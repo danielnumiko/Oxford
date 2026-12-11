@@ -70,6 +70,7 @@ def measure(body, title='m'):
 BOARDS = [
     ('gar-project', 'Research project page · with Phase 2 fields', G.project_page),
     ('gar-finder', 'Find a research project · listing', G.finder_page),
+    ('gar-project-closed', 'Research project page · closed', G.project_closed),
     ('gar-collection', 'Project collection page · new slice', G.collection_page),
 ]
 
