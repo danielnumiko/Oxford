@@ -23,15 +23,17 @@ admissions site, in teal and gold.">
     background:#fff;box-shadow:0 10px 60px rgba(0,0,0,.55)}
   #stage iframe{width:1920px;height:1080px;border:0;display:block}
   #bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;
-    align-items:center;gap:18px;padding:0 18px;background:#262626;
+    align-items:center;gap:14px;padding:0 18px;background:#262626;
     border-top:1px solid #3d3d3c;font-size:13px}
-  #bar b{font-weight:500;color:#fff}
   #bar span.sep{opacity:.35}
-  #bar .dim{opacity:.6}
+  #bar .dim{opacity:.6;margin-left:auto}
+  #pages{display:flex;gap:6px}
   button{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
-    border-radius:5px;padding:5px 11px;cursor:pointer}
+    border-radius:5px;padding:5px 11px;cursor:pointer;white-space:nowrap}
   button:hover{background:#4f504e}
   button[disabled]{opacity:.4;cursor:default}
+  /* the page you are on, so the row doubles as a contents list */
+  button.on,button.on:hover{background:#15616D;border-color:#15616D;color:#FEFAEC}
 </style>
 </head>
 <body>
@@ -40,18 +42,35 @@ admissions site, in teal and gold.">
 </div></div>
 <div id="bar">
   <button id="back" disabled>Back</button>
-  <button id="home">Start over</button>
   <span class="sep">|</span>
-  <b id="where">Course page</b>
+  <div id="pages"></div>
   <span class="dim" id="hint">1920 &times; 1080 &mdash; scaled to fit</span>
 </div>
 <script>
   var stage = document.getElementById('stage');
   var wrap = document.getElementById('wrap');
   var frame = document.getElementById('f');
-  var where = document.getElementById('where');
   var back = document.getElementById('back');
-  var history = [];
+  var trail = [];   // not "history": window.history is read-only, and
+                  // assigning over it makes every push throw
+
+  // Every page, in journey order, so the bar is also the contents list and
+  // nobody has to walk the journey to reach the page they want.
+  var PAGES = [
+    ['gar-course.html', 'Course page'],
+    ['gar-finder.html', 'Find a project'],
+    ['gar-collection.html', 'Collection'],
+    ['gar-project.html', 'Project'],
+    ['gar-project-closed.html', 'Project, closed']
+  ];
+  var row = document.getElementById('pages');
+  PAGES.forEach(function (p) {
+    var b = document.createElement('button');
+    b.textContent = p[1];
+    b.setAttribute('data-to', p[0]);
+    b.addEventListener('click', function () { frame.src = p[0]; });
+    row.appendChild(b);
+  });
 
   function fit() {
     var s = Math.min(wrap.clientWidth / 1920, wrap.clientHeight / 1080, 1);
@@ -66,22 +85,19 @@ admissions site, in teal and gold.">
     var doc;
     try { doc = frame.contentDocument; } catch (e) { return; }
     if (!doc) return;
-    var t = (doc.title || '').split(' | ')[0];
-    where.textContent = t;
     var here = frame.contentWindow.location.pathname.split('/').pop();
-    if (history[history.length - 1] !== here) history.push(here);
-    back.disabled = history.length < 2;
+    if (trail[trail.length - 1] !== here) trail.push(here);
+    back.disabled = trail.length < 2;
+    [].forEach.call(row.children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-to') === here);
+    });
   });
 
   back.addEventListener('click', function () {
-    if (history.length < 2) return;
-    history.pop();
-    var to = history.pop();
+    if (trail.length < 2) return;
+    trail.pop();
+    var to = trail.pop();
     frame.src = to;
-  });
-  document.getElementById('home').addEventListener('click', function () {
-    history = [];
-    frame.src = 'gar-course.html';
   });
 </script>
 </body>
