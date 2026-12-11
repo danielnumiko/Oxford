@@ -16,7 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'oxford-canvas', 'project')
 BOARDS = ('gar-project.dc.html', 'gar-finder.dc.html',
-          'gar-project-closed.dc.html', 'gar-collection.dc.html')
+          'gar-project-closed.dc.html', 'gar-collection.dc.html',
+          'gar-course.dc.html')
 
 
 def load(n, p):

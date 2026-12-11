@@ -90,6 +90,14 @@
       "x": 5400,
       "y": 0
     },
+    "gar-course.dc.html": {
+      "h": 2874,
+      "page": "gar",
+      "title": "Course page · DPhil in Biology, with the projects link",
+      "w": 1920,
+      "x": 10800,
+      "y": 0
+    },
     "gar-finder.dc.html": {
       "h": 4545,
       "page": "gar",
@@ -3334,7 +3342,8 @@
     "gar-project.dc.html",
     "gar-finder.dc.html",
     "gar-collection.dc.html",
-    "gar-project-closed.dc.html"
+    "gar-project-closed.dc.html",
+    "gar-course.dc.html"
   ],
   "pages": [
     {

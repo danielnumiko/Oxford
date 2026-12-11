@@ -72,6 +72,7 @@ BOARDS = [
     ('gar-finder', 'Find a research project · listing', G.finder_page),
     ('gar-project-closed', 'Research project page · closed', G.project_closed),
     ('gar-collection', 'Project collection page · new slice', G.collection_page),
+    ('gar-course', 'Course page · DPhil in Biology, with the projects link', G.course_page),
 ]
 
 if __name__ == '__main__':

@@ -55,6 +55,9 @@ def icon(name, size=20, colour='currentColor', style=''):
         'chevron-right': '<path d="M8 5l5 5-5 5" fill="none" stroke="CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
         'search': '<circle cx="9" cy="9" r="5.5" fill="none" stroke="CC" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="CC" stroke-width="2" stroke-linecap="round"/>',
         'arrow-right': '<path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+        'time': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M10 5.5V10l3 2" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        'calendar': '<rect x="2.75" y="4" width="14.5" height="13.25" rx="1.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.75 8h14.5M6.5 2.75v2.5M13.5 2.75v2.5" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
+        'language': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.5 10h15M10 2.5c2 2.2 3 4.8 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.8-3-7.5s1-5.3 3-7.5z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/>',
     }[name].replace('CC', colour)
     return ('<svg width="%d" height="%d" viewBox="0 0 20 20" aria-hidden="true" style="%s">%s</svg>'
             % (size, size, style, p))
@@ -104,14 +107,24 @@ def ann_unresolved(label='Format unresolved'):
 
 
 def crumb(parts):
+    """A part is a label, or (label, board) to point it at another board.
+
+    The current-state boards on this canvas already link to one another this
+    way, so the journey hops are the same mechanism, not a new one.
+    """
     out = []
-    for i, p in enumerate(parts):
+    for i, part in enumerate(parts):
+        label, dest = part if isinstance(part, tuple) else (part, None)
         if i:
             out.append('<span style="opacity:.6;margin:0 10px">'
                        + icon('chevron-right', 13, 'currentColor') + '</span>')
         last = i == len(parts) - 1
+        body = esc(label)
+        if dest:
+            body = '<a href="%s" class="u ond" style="color:inherit">%s</a>' % (
+                dest, body)
         out.append('<span style="%s">%s</span>'
-                   % ('opacity:.85' if not last else 'opacity:1', esc(p)))
+                   % ('opacity:.85' if not last else 'opacity:1', body))
     # 17.6, which is what the current-state boards set a breadcrumb at.
     return ('<nav style="font-size:%gpx;line-height:1.4;color:var(--themed-text);'
             'display:flex;flex-wrap:wrap;align-items:center">%s</nav>'
@@ -328,7 +341,8 @@ def _course_links(titles):
     wraps on itself rather than against the next one."""
     return ''.join(
         '<span style="display:block;margin-top:%dpx">'
-        '<a href="#" class="u">%s</a></span>' % (0 if i == 0 else 14, esc(t))
+        '<a href="gar-course.dc.html" class="u">%s</a></span>'
+        % (0 if i == 0 else 14, esc(t))
         for i, t in enumerate(titles))
 
 
@@ -428,7 +442,8 @@ def project_hero(closed=False):
                     f'color:var(--body)">Closes {esc(P["deadline"])}</span>')
     return sec(
         'Hero: title + summary|numiko:breadcrumb + numiko:hero',
-        crumb(['Home', 'Admissions', 'Graduate', 'Courses', 'Research projects',
+        crumb(['Home', 'Admissions', 'Graduate', 'Courses',
+               ('Research projects', 'gar-finder.dc.html'),
                P['title']])
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(P["title"])}</h1>'
@@ -481,7 +496,8 @@ def project_page():
         ('Subject area', esc(P['subject']),
          ann_new() + ' ' + ann_unresolved('Taxonomy not yet defined'), False),
         ('Project collection',
-         f'<a href="#" class="u">{esc(P["collection"])}</a>', ann_new(), False),
+         f'<a href="gar-collection.dc.html" class="u">'
+         f'{esc(P["collection"])}</a>', ann_new(), False),
         ('Places available', esc(P['places']), '', False),
         ('Mode of study and expected length', esc(P['mode']), '', False),
     ]
@@ -550,6 +566,8 @@ CLOSED_BG, CLOSED_INK, CLOSED_GROUND = '#4A4A48', '#FFFFFF', '#F6F6F5'
 
 
 def _result(it, flag=False):
+    board = ('gar-project.dc.html' if it['open']
+             else 'gar-project-closed.dc.html')
     if it['open']:
         status = tag('Accepting applications')
         ground, title_colour = '#fff', 'var(--heading)'
@@ -572,7 +590,8 @@ def _result(it, flag=False):
         'margin-bottom:33px">' + pills + '</div>'
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:66px">'
         f'<div><h3 style="font-size:{T["xl"]}px;margin:0">'
-        f'<a href="#" class="u" style="color:{title_colour}">{esc(it["title"])}</a>'
+        f'<a href="{board}" class="u" style="color:{title_colour}">'
+        f'{esc(it["title"])}</a>'
         '</h3></div>'
         '<div>'
         f'<p style="margin:0 0 22px;font-size:{T["s"]}px;line-height:1.6;'
@@ -779,10 +798,13 @@ def _proj_row(title, status):
     """A project inside a course: title, status, and a link. The brief asks
     for all three."""
     chip = tag('Open') if status == 'open' else tag_closed('Closed')
+    board = ('gar-project.dc.html' if status == 'open'
+             else 'gar-project-closed.dc.html')
     return (
         '<div style="display:flex;justify-content:space-between;gap:33px;'
         'align-items:flex-start;padding:16px 0">'
-        f'<a href="#" class="u" style="font-size:{T["s"]}px;font-weight:500;'
+        f'<a href="{board}" class="u" style="font-size:{T["s"]}px;'
+        f'font-weight:500;'
         f'color:var(--themed-text);flex:1">{esc(title)}</a>'
         '<span style="flex:none">' + chip + '</span></div>')
 
@@ -790,7 +812,8 @@ def _proj_row(title, status):
 def collection_page():
     hero = sec(
         'Hero: collection|numiko:breadcrumb + numiko:hero',
-        crumb(['Home', 'Admissions', 'Graduate', 'Courses', 'Research projects',
+        crumb(['Home', 'Admissions', 'Graduate', 'Courses',
+               ('Research projects', 'gar-finder.dc.html'),
                COLL['title']])
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(COLL["title"])}</h1>'
@@ -828,193 +851,146 @@ def collection_page():
             + chrome.header() + hero + strip + about + slice_ + chrome.footer() + '</div>')
 
 
-# ============================== retired: course page changes ===========
+# ============================== board 5: the course page ===============
 #
-# Dropped from the canvas on 11 December 2026. Section 4 needs no mockup:
-# the deliverable is one line of copy on a button and slice that already
-# exist. Section 7 is a decision, not a page. Kept here only so the module
-# comparison can be rebuilt if GAR asks to see it.
+# Section 4 of the brief: a course page gains a link to the research
+# projects that belong to it. Reproduced from the live DPhil in Biology
+# page, which is the course this example project is attached to, so the
+# journey has a real front door. Cropped below "About the course": the
+# rest of that page is long and unchanged.
 #
-# Section 4 of the brief: course pages link to the finder instead of listing
-# projects. Section 7: taught modules stay as accordion items, and course
-# information sheets need a short version of each.
-#
-# The modules below are lifted verbatim from the live Core components
-# accordion on /admissions/graduate/courses/msc-clinical-embryology, read on
-# 11 December 2026. The stray bracket in the second one is on the live page.
+# Measured on live at 1920: hero on #15616D, h1 Tiempos 67.14 in --heading,
+# study-mode cards 878 wide at x=66 and x=976, #175662, 5px radius, 22x33
+# padding; mode heading Tiempos 27.5; Open in --primary at 14.08; the apply
+# button gold on teal, 6px radius, right-aligned in the card.
 
-MODULES = [
-    ('Core module: Essential cellular and molecular biology',
-     'Covering nucleic acids, genes, protein structure and function, cell '
-     'biology, principles of molecular biology techniques, cell cycle and '
-     'cell division, proteomics and metabolomics, and clinical genetics.'),
-    ('Core module: Assisted conception – skills and techniques',
-     'Covering superovulation protocols, intrauterine insemination, in vitro '
-     'fertilisation, in vitro maturation, oocyte/embryo culture and grading, '
-     'regulation of fertility treatment in the UK, ethics and assisted '
-     'reproduction, carrier screening and pre-implantation genetic testing, '
-     'and cryopreservation of ovarian/testicular tissue and gametes for '
-     'fertility preservation).'),
-    ('Core module: Fertilisation and early embryogenesis',
-     'Covering sperm physiology, fertilisation and egg activation, '
-     'inheritance of mitochondrial DNA, embryo development and embryo '
-     'implantation.'),
-]
+C = dict(
+    title='DPhil in Biology',
+    eyebrow='Graduate',
+    summary=('A postgraduate research degree based on a supervised original '
+             'project and training in transferrable skills at a Biology '
+             'department consistently among the top-ranked worldwide.'),
+    deadline_label='Upcoming application deadline for 2027-28 entry:',
+    deadline='12:00 midday UK time on Wednesday 6 January 2027',
+    start='3 October 2027',
+    english='Higher level required',
+)
+
+MODES = (('Full time', '3-4 years'), ('Part time', '6-8 years'))
+
+ABOUT = (
+    'As a doctoral student, your primary focus will be your research, which '
+    'will be conducted within one or more of the existing research groups. '
+    'You will be expected to develop an original research project under the '
+    'guidance of your academic supervisors and normally on a topic related '
+    'to their areas of expertise. In addition, you will be encouraged to '
+    'make the most of the career services, doctoral training and research '
+    'methods provision available across the University. The DPhil in Biology '
+    'offers high employability across a range of career trajectories in and '
+    'outside academia.',
+    'To learn more about the research topics you\u2019ll have the opportunity '
+    'to explore, please refer to the Research areas section of this page.',
+)
 
 
-def _field(label, value, note='', flag=''):
-    """An editor-facing field, drawn so the three options can be compared."""
-    flag = (flag or '').strip()
+def _mode_card(name, length):
+    """One study-mode card, as live draws it.
+
+    The card sits inside the hero, which is already the dark scope, so every
+    colour here is read from that scope rather than reapplied: --border is
+    the card ground (#175662), --accent the gold, --themed-text the deadline
+    label, --body the small labels, --heading the values. Measured on live:
+    878 wide, 5px radius, 22x33 padding, detail rows a 22px icon and 16.5 to
+    a label/value stack.
+    """
+    def row(name_, label, value):
+        return (
+            '<div style="display:flex;gap:16.5px;margin-top:22px">'
+            + icon(name_, 22, 'var(--accent)', 'flex:none')
+            + '<div>'
+            f'<span style="display:block;font-size:{T["xs"]}px;'
+            f'color:var(--body)">{esc(label)}</span>'
+            f'<span style="display:block;font-size:{T["s"]}px;'
+            f'color:var(--heading)">{esc(value)}</span>'
+            '</div></div>')
     return (
-        '<div style="padding:16px 0;border-top:1px solid var(--border)">'
-        '<div style="display:flex;align-items:center;gap:14px;'
-        'margin-bottom:8px;flex-wrap:wrap">'
-        f'<span style="font-size:{T["xs"]}px;font-weight:500;'
-        f'letter-spacing:.04em;text-transform:uppercase;'
-        f'color:var(--accent)">{esc(label)}</span>'
-        + (f'<span style="flex:none;white-space:nowrap">{flag}</span>'
-           if flag else '') + '</div>'
-        f'<div style="font-size:{T["s"]}px;line-height:1.5;'
-        f'color:var(--body)">{value}</div>'
-        + (f'<p style="margin:8px 0 0;font-size:{T["xs"]}px;line-height:1.5;'
-           f'color:var(--body);font-style:italic">{esc(note)}</p>'
-           if note else '')
+        '<div style="background:var(--border);border-radius:5px;'
+        'padding:22px 33px">'
+        '<div style="display:flex;align-items:center;'
+        'justify-content:space-between;gap:22px">'
+        f'<h2 style="margin:0;font-size:{T["l"]}px;color:var(--heading)">'
+        f'{esc(name)}</h2>'
+        # live draws the status as an outlined chip, not loose text
+        f'<span style="flex:none;font-size:{T["xs"]}px;font-weight:500;'
+        'color:var(--accent);border:1px solid var(--accent);'
+        'border-radius:5px;padding:5.5px 11px">Open</span></div>'
+        # the deadline and the apply button share a row on live
+        '<div style="display:flex;align-items:center;'
+        'justify-content:space-between;gap:22px;margin-top:22px">'
+        '<div>'
+        f'<p style="margin:0;font-size:{T["s"]}px;'
+        f'color:var(--themed-text)">{esc(C["deadline_label"])}</p>'
+        f'<p style="margin:4px 0 0;font-size:{T["s"]}px;'
+        f'color:var(--accent)">{esc(C["deadline"])}</p>'
+        '</div>'
+        '<a class="btn" href="#" style="flex:none">Apply</a>'
+        '</div>'
+        # 1px of --body at 30%, as measured
+        '<hr style="border:0;border-top:1px solid var(--body);opacity:.3;'
+        'margin:22px 0 0">'
+        + row('time', 'Expected length', length)
+        + row('calendar', 'Expected start date', C['start'])
+        + row('language', 'English language level', C['english'])
         + '</div>')
-
-
-def _option(letter, name, inner, verdict):
-    return (
-        '<div style="flex:1;min-width:480px;border:1px solid var(--border);'
-        'border-radius:11px;padding:33px;background:var(--white)">'
-        '<div style="display:flex;align-items:baseline;gap:14px;'
-        'margin-bottom:22px">'
-        f'<span style="font-size:{T["l"]}px;font-weight:500;'
-        f'color:var(--heading)">{esc(letter)}</span>'
-        f'<span style="font-size:{T["m"]}px;font-weight:500;'
-        f'color:var(--heading)">{esc(name)}</span></div>'
-        + inner
-        + f'<p style="margin:22px 0 0;font-size:{T["s"]}px;line-height:1.5;'
-          f'color:var(--body)">{esc(verdict)}</p>'
-        '</div>')
 
 
 def course_page():
     hero = sec(
         'Hero: course|numiko:breadcrumb + numiko:hero',
-        crumb(['Home', 'Admissions', 'Graduate', 'Courses', 'DPhil in Biology'])
+        crumb(['Home', 'Admissions', 'Graduate', 'Courses', C['title']])
+        + f'<span style="display:block;margin-top:40px;font-size:{T["xs"]}px;'
+          f'font-weight:500;color:var(--accent)">{esc(C["eyebrow"])}</span>'
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
-          f'max-width:{MEASURE}px;margin:40px 0 0">Course page changes</h1>'
+          f'margin:11px 0 0">{esc(C["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.5;color:var(--body);'
-          f'max-width:{MEASURE}px;margin:27px 0 0">Two changes the brief asks '
-          'for on course pages: a link to the filtered finder instead of a '
-          'list of projects, and a shorter version of each taught module for '
-          'course information sheets.</p>',
+          f'max-width:{MEASURE}px;margin:27px 0 0">{esc(C["summary"])}</p>'
+        + '<div style="display:grid;grid-template-columns:repeat(2,1fr);'
+          'gap:32px;margin-top:44px">'
+        + ''.join(_mode_card(n, l) for n, l in MODES)
+        + '</div>',
         ground='var(--primary)', dark=True,
-        pad='%dpx 0 %dpx' % (PAD, PAD))
+        pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
 
-    # --- section 4: the link to the finder ------------------------------
-    link_block = sec(
-        'Course page: link to the finder|numiko:cta (existing slice) (NEW use)',
-        panel('<div class="g">'
-              '<div style="grid-column:1 / span 4">'
-              + _h2('Research projects', ann_new())
-              + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">Course pages do not list projects: some '
-                'courses have dozens and the page would run long. The editor '
-                'adds this link once, using the course page slices that '
-                'already exist, and it does not need changing again.</p>'
-              '</div>'
-              '<div style="grid-column:5 / span 8">'
-              + f'<p style="margin:0 0 33px;font-size:{T["m"]}px;'
-                f'line-height:1.6;color:var(--body);max-width:{MEASURE}px">'
-                'This course offers research projects funded by the Ellison '
-                'Institute of Technology (EIT), in addition to the projects '
-                'shown on this page.</p>'
-              + '<a class="btn" href="#">View research projects for this '
-                'course<span>' + icon('arrow-right', 18) + '</span></a>'
-              + f'<p style="margin:27px 0 0;font-size:{T["s"]}px;'
-                f'line-height:1.5;color:var(--body)">Opens Find a research '
-                'project, already filtered to DPhil in Biology.</p>'
-              '</div></div>'),
-        pad='%dpx 0' % PAD)
+    # The one change section 4 asks for. Where it sits on the page is the
+    # open decision: here it follows the apply actions, so a student weighing
+    # the course against a funded project sees both together.
+    projects = sec(
+        'Research projects link|numiko:cta',
+        panel('<div style="display:flex;align-items:center;gap:27px;'
+              'flex-wrap:wrap">'
+              '<a class="btn" href="gar-finder.dc.html">'
+              'View research projects for this course<span>'
+              + icon('arrow-right', 18) + '</span></a></div>'),
+        pad='%dpx 0 0' % PAD)
 
-    # --- section 7: modules as they stand today -------------------------
-    items = [_acc_item(t, f'<p style="margin:0;font-size:{T["s"]}px;'
-                          f'line-height:1.6;color:var(--body)">{esc(b)}</p>',
-                       open_=(i == 1))
-             for i, (t, b) in enumerate(MODULES)]
-    head, body = accordion(items, label=('Core components',))
-    modules_now = sec(
-        'Course page: taught modules|numiko:accordion (unchanged)',
-        panel_live('<div class="g">'
-              f'<div style="{PANEL_L}">' + head
-              + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">Modules stay exactly as they are on the '
-                'course page. Only the course information sheet needs a '
-                'shorter version.</p>'
-              '</div>'
-              f'<div style="{PANEL_R}">' + body
-              + '</div></div>'),
-        pad='%dpx 0' % PAD)
+    strip = sec('Section menu|nav in block-numiko-mainpagecontent',
+                '<span style="display:inline-flex;align-items:center;gap:10px;'
+                f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
+                'Show contents' + icon('chevron-down', 18) + '</span>',
+                ground='var(--primary)', pad='18px 0')
 
-    # --- the three options ----------------------------------------------
-    t2, b2 = MODULES[2]
-    short = ('Sperm physiology, fertilisation and egg activation, embryo '
-             'development and implantation.')
-    opt_a = _option(
-        'A', 'New module accordion item',
-        _field('Title', esc(t2))
-        + _field('Description', esc(b2))
-        + _field('Course information sheet summary', esc(short),
-                 flag=' ' + ann_new('New field')),
-        'Clear for editors, but every existing module has to be re-entered as '
-        'the new item before it can carry a summary.')
-    opt_b = _option(
-        'B', 'Short summary on the item that exists',
-        _field('Title', esc(t2))
-        + _field('Description', esc(b2))
-        + _field('Course information sheet summary (optional)', esc(short),
-                 'Empty, and the sheet falls back to the full description, '
-                 'exactly as it behaves now.',
-                 flag=' ' + ann_new('New field')),
-        'Nothing to re-enter. Editors fill it in as they revise modules, and '
-        'the sheet improves course by course.')
-    opt_c = _option(
-        'C', 'First two sentences, automatically',
-        _field('Title', esc(t2))
-        + _field('Description', esc(b2))
-        + _field('What the sheet would show', esc(b2),
-                 'The whole description, unchanged.'),
-        'No editor work, but no saving either on this course: every module in '
-        'Core components is a single sentence, so two sentences is all of it.')
-
-    options = sec(
-        'Course information sheets: options A, B and C|decision',
-        panel('<div class="g"><div style="grid-column:1 / span 12">'
-              + _h2('Course information sheets',
-                    ann_unresolved('Question 6 — which option?'))
-              + f'<p style="margin:0 0 44px;font-size:{T["s"]}px;'
-                f'line-height:1.6;color:var(--body);max-width:1100px">'
-                'The sheets need about two sentences per module. All three '
-                'options are drawn with the same real module so the '
-                'difference is visible rather than described.</p>'
-              + '<div style="display:flex;gap:33px;flex-wrap:wrap">'
-              + opt_a + opt_b + opt_c + '</div>'
-              + f'<p style="margin:44px 0 0;font-size:{T["s"]}px;'
-                f'line-height:1.6;color:var(--body);max-width:1100px">'
-                'Read on the live MSc in Clinical Embryology page, all eleven '
-                'Core components modules are one sentence each, the longest '
-                '367 characters. Option C would return the full text for '
-                'every one of them. Option B is the only one that needs no '
-                're-entering and still gives GAR control of the wording.</p>'
-              + '</div></div>'),
-        pad='0 0 %dpx' % PAD)
+    about = sec(
+        'Rich text|numiko:rich-text',
+        _split('About the course',
+               ''.join(f'<p style="margin:0 0 27px;font-size:{T["s"]}px;'
+                       f'line-height:1.7;color:var(--body)">{esc(p)}</p>'
+                       for p in ABOUT)),
+        crest=True, pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + hero + link_block + modules_now + options + '</div>')
+            + chrome.header() + hero + projects + strip + about
+            + chrome.footer() + '</div>')
 
-
-# ============================== board 4: the closed state ==============
 
 def project_closed():
     """The same page once its deadline has passed. Cropped to the only part
