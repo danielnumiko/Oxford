@@ -125,8 +125,15 @@ admissions site, in teal and gold.">
     align-items:center;gap:14px;padding:0 18px;background:#262626;
     border-top:1px solid #3d3d3c;font-size:13px}
   #bar span.sep{opacity:.35}
-  #bar .dim{opacity:.6;margin-left:auto}
-  #pages{display:flex;gap:6px}
+  #bar .lbl{opacity:.6;flex:none}
+  /* The row scrolls rather than clipping: below about 660px the five
+     buttons no longer fit, and a button you cannot see is a page you
+     cannot reach. */
+  #bar .dim{opacity:.6;margin-left:auto;flex:none}
+  #pages{display:flex;gap:6px;overflow-x:auto;min-width:0;
+    scrollbar-width:none;padding:6px 0}
+  #pages::-webkit-scrollbar{display:none}
+  @media (max-width:720px){ #bar .dim{display:none} }
   button{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
     border-radius:5px;padding:5px 11px;cursor:pointer;white-space:nowrap}
   button:hover{background:#4f504e}
@@ -142,6 +149,7 @@ admissions site, in teal and gold.">
 <div id="bar">
   <button id="back" disabled>Back</button>
   <span class="sep">|</span>
+  <span class="lbl">Pages</span>
   <div id="pages"></div>
   <span class="dim" id="hint">1920 &times; 1080</span>
 </div>
