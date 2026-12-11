@@ -978,17 +978,38 @@ def course_page():
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
 
-    # The one change section 4 asks for. Where it sits on the page is the
-    # open decision: here it follows the apply actions, so a student weighing
-    # the course against a funded project sees both together.
+    # The one change section 4 asks for, built as the site's own CTA promo
+    # rather than a button on its own: the same two-column block, radius and
+    # 510px image the promos on the undergraduate boards use, themed for
+    # graduate. Every word is copy that already exists in this journey. The
+    # heading and the paragraph are the finder's own h1 and standfirst, so
+    # the promo previews the page it opens; the label is the agreed wording.
+    # The panel carries .ond because only that half is dark, which is why
+    # nothing inside it restates a colour: --heading, --body and the button
+    # all resolve from that scope, the way they do in the hero.
     projects = sec(
-        'Research projects link|numiko:cta',
-        panel('<div style="display:flex;align-items:center;gap:27px;'
-              'flex-wrap:wrap">'
-              '<a class="btn" href="gar-finder.dc.html">'
-              'View research projects for this course<span>'
-              + icon('arrow-right', 18) + '</span></a></div>'),
-        pad='%dpx 0 0' % PAD)
+        'Research projects CTA|numiko:cta',
+        '<div style="display:grid;grid-template-columns:1fr 1fr;'
+        'border-radius:var(--radius-8);overflow:hidden">'
+        '<img src="img/387a8873-jpg-avif.jpg" alt="" '
+        'style="display:block;width:100%;height:100%;min-height:510px;'
+        'object-fit:cover">'
+        '<div class="ond" style="background:var(--primary);'
+        'padding:var(--fl-2xl) var(--sp-72);display:flex;'
+        'flex-direction:column;justify-content:center">'
+        + f'<h2 style="font-size:{T["xl"]}px;color:var(--heading);'
+          'margin:0 0 var(--sp-28)">Find a research project</h2>'
+        + f'<p style="font-size:{T["s"]}px;line-height:1.7;color:var(--body);'
+          'margin:0 0 33px">As a student enrolled on a postgraduate research '
+          'course at Oxford, you will typically focus on a research project, '
+          'working with an academic supervisor who will oversee your '
+          'studies.</p>'
+        + '<a class="btn" href="gar-finder.dc.html" '
+          'style="align-self:flex-start">'
+          'View research projects for this course<span>'
+        + icon('arrow-right', 18) + '</span></a>'
+        '</div></div>',
+        ground='var(--off-white-100)')
 
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
@@ -1005,7 +1026,7 @@ def course_page():
         crest=True, pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + projects + strip + about
+            + chrome.header() + hero + strip + projects + about
             + chrome.footer() + '</div>')
 
 

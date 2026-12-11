@@ -82,7 +82,8 @@ def build():
         io.open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8').write(
             DOC.format(title=title, head=head, body=body))
 
-    for asset in ('img/oxford-logo.svg', 'logo-overlay.svg'):
+    for asset in ('img/oxford-logo.svg', 'logo-overlay.svg',
+                  'img/387a8873-jpg-avif.jpg'):
         shutil.copyfile(os.path.join(SRC, asset), os.path.join(OUT, asset))
 
     io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(SHELL)
