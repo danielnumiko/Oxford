@@ -19,9 +19,13 @@ admissions site, in teal and gold.">
      window. Pin it to the middle and translate it back by half itself. */
   #wrap{position:fixed;inset:0 0 44px 0;overflow:hidden}
   #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;
-    transform-origin:center center;
-    background:#fff;box-shadow:0 10px 60px rgba(0,0,0,.55)}
-  #stage iframe{width:1920px;height:1080px;border:0;display:block}
+    transform-origin:center center;background:#fff;
+    box-shadow:0 10px 60px rgba(0,0,0,.55)}
+  /* The page is rendered into a shadow root rather than an iframe. An
+     iframe here gets an opaque origin, so the shell cannot see which page
+     is showing and Back can never light up. The shadow root keeps the
+     page's own CSS off this bar while leaving it all in one document. */
+  #view{width:1920px;height:1080px;overflow-y:auto;overflow-x:hidden}
   #bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;
     align-items:center;gap:14px;padding:0 18px;background:#262626;
     border-top:1px solid #3d3d3c;font-size:13px}
@@ -34,25 +38,27 @@ admissions site, in teal and gold.">
   button[disabled]{opacity:.4;cursor:default}
   /* the page you are on, so the row doubles as a contents list */
   button.on,button.on:hover{background:#15616D;border-color:#15616D;color:#FEFAEC}
+  #oops{padding:66px;color:#262626;font-size:16px;line-height:1.7}
+  #oops a{color:#15616D}
 </style>
 </head>
 <body>
-<div id="wrap"><div id="stage">
-  <iframe id="f" src="gar-course.html" title="Prototype viewport"></iframe>
-</div></div>
+<div id="wrap"><div id="stage"><div id="view"></div></div></div>
 <div id="bar">
   <button id="back" disabled>Back</button>
   <span class="sep">|</span>
   <div id="pages"></div>
-  <span class="dim" id="hint">1920 &times; 1080 &mdash; scaled to fit</span>
+  <span class="dim" id="hint">1920 &times; 1080</span>
 </div>
 <script>
   var stage = document.getElementById('stage');
   var wrap = document.getElementById('wrap');
-  var frame = document.getElementById('f');
+  var view = document.getElementById('view');
   var back = document.getElementById('back');
+  var root = view.attachShadow({mode: 'open'});
   var trail = [];   // not "history": window.history is read-only, and
-                  // assigning over it makes every push throw
+                    // assigning over it makes every push throw
+  var sheet = null;
 
   // Every page, in journey order, so the bar is also the contents list and
   // nobody has to walk the journey to reach the page they want.
@@ -68,7 +74,7 @@ admissions site, in teal and gold.">
     var b = document.createElement('button');
     b.textContent = p[1];
     b.setAttribute('data-to', p[0]);
-    b.addEventListener('click', function () { frame.src = p[0]; });
+    b.addEventListener('click', function () { go(p[0]); });
     row.appendChild(b);
   });
 
@@ -76,29 +82,78 @@ admissions site, in teal and gold.">
     var s = Math.min(wrap.clientWidth / 1920, wrap.clientHeight / 1080, 1);
     stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
     document.getElementById('hint').textContent =
-      '1920 \u00d7 1080 \u2014 ' + Math.round(s * 100) + '%';
+      '1920 × 1080 — ' + Math.round(s * 100) + '%';
   }
   window.addEventListener('resize', fit);
   fit();
 
-  frame.addEventListener('load', function () {
-    var doc;
-    try { doc = frame.contentDocument; } catch (e) { return; }
-    if (!doc) return;
-    var here = frame.contentWindow.location.pathname.split('/').pop();
-    if (trail[trail.length - 1] !== here) trail.push(here);
-    back.disabled = trail.length < 2;
+  function mark(name) {
     [].forEach.call(row.children, function (b) {
-      b.classList.toggle('on', b.getAttribute('data-to') === here);
+      b.classList.toggle('on', b.getAttribute('data-to') === name);
     });
+    back.disabled = trail.length < 2;
+  }
+
+  function render(name, html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    if (sheet === null) {
+      sheet = '';
+      [].forEach.call(doc.head.querySelectorAll('style'), function (s) {
+        sheet += s.textContent;
+      });
+      // Custom properties are declared on :root, which matches nothing
+      // inside a shadow root. :host is the same element from in here.
+      sheet = sheet.split(':root').join(':host');
+      [].forEach.call(doc.head.querySelectorAll('link[rel="stylesheet"]'),
+        function (l) { document.head.appendChild(l.cloneNode(true)); });
+    }
+    root.innerHTML = '<style>' + sheet + '</style>' + doc.body.innerHTML;
+    view.scrollTop = 0;
+    document.title = (doc.title || '').split(' | ')[0]
+      + ' — Oxford prototype';
+    mark(name);
+  }
+
+  function go(name, replacing) {
+    if (!replacing) {
+      if (trail[trail.length - 1] === name) return;
+      trail.push(name);
+    }
+    fetch(name).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (html) {
+      render(name, html);
+    }).catch(function () {
+      root.innerHTML = '<div id="oops">This page could not be loaded here. '
+        + 'Open it on its own instead: '
+        + PAGES.map(function (p) {
+            return '<a href="' + p[0] + '">' + p[1] + '</a>';
+          }).join(' &middot; ') + '</div>';
+      mark(name);
+    });
+  }
+
+  root.addEventListener('click', function (e) {
+    var a = null, path = e.composedPath ? e.composedPath() : [];
+    for (var i = 0; i < path.length; i++) {
+      if (path[i].tagName === 'A') { a = path[i]; break; }
+    }
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (!href || href.slice(-5) !== '.html') return;
+    e.preventDefault();
+    go(href);
   });
 
   back.addEventListener('click', function () {
     if (trail.length < 2) return;
     trail.pop();
-    var to = trail.pop();
-    frame.src = to;
+    go(trail[trail.length - 1], true);
+    mark(trail[trail.length - 1]);
   });
+
+  go('gar-course.html');
 </script>
 </body>
 </html>
