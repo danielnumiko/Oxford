@@ -91,6 +91,16 @@ def main():
             lit += len(re.findall(r'font-size:\s*[0-9.]+px', attr))
     print('literals remaining across both boards: %d' % lit)
 
+    # The canvas and the prototype are two artifacts off one source, so they
+    # are rebuilt together and never separately. Daniel asked for both to be
+    # updated on every change; doing it here means it cannot be forgotten.
+    print('prototype:')
+    proto = load('proto', os.path.join(HERE, 'proto_build.py'))
+    proto.build()
+
+    print('sync:')
+    load('sync', os.path.join(HERE, 'sync_check.py')).check()
+
 
 if __name__ == '__main__':
     main()

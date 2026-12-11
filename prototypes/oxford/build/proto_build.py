@@ -51,34 +51,45 @@ DOC = """<!DOCTYPE html>
 """
 
 
-def strip_helmet(helmet):
-    """The canvas wraps the sheet in its own <helmet> element. A standalone
-    document wants the link and style on their own."""
-    return helmet.replace('<helmet>', '').replace('</helmet>', '').strip()
+def _slice(path):
+    """Lift the sheet and the page out of a built board.
+
+    The prototype is cut from the boards, not rebuilt from gar2, because the
+    boards have been through the binding passes: spacing snapped, colours and
+    radii bound to tokens. Building from source again would hand the
+    prototype untokenised markup and let the two drift apart silently.
+    """
+    s = io.open(path, encoding='utf-8').read()
+    h0 = s.index('<helmet>') + len('<helmet>')
+    h1 = s.index('</helmet>')
+    head = s[h0:h1].strip()
+    b0 = s.index('<div data-theme="graduate">')
+    b1 = s.rindex('</div>') + len('</div>')
+    return head, s[b0:b1]
 
 
 def build():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, 'img'))
-    head = strip_helmet(G.HELMET)
 
-    for slug, title, fn in PAGES:
-        body = fn()
+    for slug, title, _ in PAGES:
+        board = os.path.join(SRC, slug + '.dc.html')
+        assert os.path.exists(board), 'build the boards first: ' + board
+        head, body = _slice(board)
         # the boards link to one another as .dc.html; the prototype drops it
         body = re.sub(r'(gar-[a-z-]+)\.dc\.html', r'\1.html', body)
         io.open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8').write(
             DOC.format(title=title, head=head, body=body))
 
-    for asset, dest in (('img/oxford-logo.svg', 'img/oxford-logo.svg'),
-                        ('logo-overlay.svg', 'logo-overlay.svg')):
-        shutil.copyfile(os.path.join(SRC, asset), os.path.join(OUT, dest))
+    for asset in ('img/oxford-logo.svg', 'logo-overlay.svg'):
+        shutil.copyfile(os.path.join(SRC, asset), os.path.join(OUT, asset))
 
     io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(SHELL)
     for f in sorted(os.listdir(OUT)):
-        p = os.path.join(OUT, f)
-        if os.path.isfile(p):
-            print('  %-28s %d' % (f, os.path.getsize(p)))
+        q = os.path.join(OUT, f)
+        if os.path.isfile(q):
+            print('  %-28s %d' % (f, os.path.getsize(q)))
 
 
 SHELL = """<!DOCTYPE html>
