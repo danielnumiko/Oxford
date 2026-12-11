@@ -92,14 +92,14 @@ def tag_outline(text):
 
 
 def ann_new(label='New'):
-    return ('<span class="tag" style="background:%s;color:%s;border-radius:5px">'
-            '%s</span>' % (ANN_NEW_BG, ANN_NEW_INK, esc(label)))
+    """Annotations are off: these boards show only what the front end shows.
+    The call sites stay in place so the marked-up version can be rebuilt by
+    returning the tag again."""
+    return ''
 
 
 def ann_unresolved(label='Format unresolved'):
-    return ('<span class="tag" style="background:#fff;color:%s;'
-            'border:1px dashed %s;border-radius:5px">%s</span>'
-            % (ANN_UNR_INK, ANN_UNR_LINE, esc(label)))
+    return ''
 
 
 def crumb(parts):
@@ -335,15 +335,7 @@ def _courses():
     """The project has one connected course. The brief asks the design to
     carry several long ones, so the same treatment is shown with three real
     course titles underneath, marked as a check rather than as fact."""
-    return (
-        _course_links([P['course']])
-        + '<div style="margin-top:33px;padding-top:22px;'
-          'border-top:1px dashed var(--border)">'
-        + f'<span style="display:block;font-size:{T["s"]}px;line-height:1.5;'
-          'color:var(--body);margin-bottom:14px">Courses offering this project '
-          '&mdash; shown with three to check the design. This project has one.</span>'
-        + _course_links(P['courses_demo'])
-        + '</div>')
+    return _course_links([P['course']])
 
 
 def _split(heading, body, flag=''):
@@ -395,7 +387,7 @@ def status_states():
                 + f'<span style="font-size:{T["s"]}px;color:var(--body)">'
                   f'Closed {esc(P["deadline"])}</span>')
     return sec(
-        'Status: open and closed|numiko:hero (state) (NEW)',
+        'Status: open and closed|numiko:hero (state)',
         panel('<div class="g"><div style="grid-column:1 / span 12">'
               + _h2('Status', ann_new())
               + f'<p style="margin:0 0 44px;font-size:{T["s"]}px;line-height:1.6;'
@@ -480,11 +472,7 @@ def project_page():
         ('Application deadline', esc(P['deadline']), ann_new(), True),
         ('Year of entry', esc(P['entry']), ann_new(), False),
         ('Reference ID',
-         f'<span style="font-variant-numeric:tabular-nums">{esc(P["ref"])}</span>'
-         f'<span style="display:block;margin-top:11px;font-size:{T["s"]}px;'
-         'line-height:1.5">Proposed format: department, year of entry, '
-         'number. Shown here for Biology; the brief\'s example is '
-         'CHEM-2027-0012.</span>',
+         f'<span style="font-variant-numeric:tabular-nums">{esc(P["ref"])}</span>',
          ann_new() + ' '
          + ann_unresolved('Proposed - auto-generated, or dept-entered too?'),
          False),
@@ -507,13 +495,6 @@ def project_page():
         'Key facts|numiko:accordion',
         panel_live('<div class="g">'
               f'<div style="{PANEL_L}">' + head
-              + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">Live collapses every one of these. The '
-                'brief puts supervisors, funding status and the key dates '
-                'near the top, so those three open by default here and the '
-                'rest stay closed.</p>'
-              + ' <span style="display:inline-block;margin-top:16px">'
-              + ann_unresolved('Is that the right default?') + '</span>'
               + '</div>'
               f'<div style="{PANEL_R}">' + acc
               + '</div></div>'),
@@ -539,27 +520,15 @@ def project_page():
               'flex-wrap:wrap">'
               '<a class="btn" href="#">Apply for this project<span>'
               + icon('arrow-right', 18) + '</span></a>'
-              + f'<span style="font-size:{T["s"]}px;color:var(--body)">'
-                'If no application link is set, this falls back to the course '
-                'page.</span>' + ann_new('New: fallback') + '</div>'),
+              + '</div>'),
         pad='0 0 33px')
 
-    notice = sec(
-        'Notice|numiko:notice',
-        measure('<div style="border:1px solid var(--border);border-radius:6px;'
-                'padding:33px;background:#fff">'
-                '<div style="display:flex;align-items:center;gap:14px;'
-                'margin-bottom:14px">'
-                f'<strong style="font-size:{T["s"]}px;color:var(--accent)">'
-                'Standard snippet</strong>' + ann_new() + '</div>'
-                f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">The brief appends a standard legal '
-                'disclaimer to the description field of every component type. '
-                'Wording to be supplied by GAR.</p></div>'),
-        pad='0 0 %dpx' % PAD)
+    # The brief appends a standard legal disclaimer to every description.
+    # GAR have not supplied the wording, so there is nothing to draw: an
+    # invented disclaimer would be worse than an absent one.
 
     return ('<div data-theme="graduate">'
-            + hero + strip + keyfacts + body + cta + notice + '</div>')
+            + hero + strip + keyfacts + body + cta + '</div>')
 
 
 # ============================== board 2: the project finder ============
@@ -635,8 +604,7 @@ def finder_page():
           'Search by keyword eg Mathematics</span>'
         + '<span class="btn" style="height:62px">Search<span>'
         + icon('search', 18) + '</span></span></div>')
-    hero = sec('Hero: title + summary|numiko:hero + numiko:course-search '
-               '(reuse - confirm machine name)',
+    hero = sec('Hero: title + summary|numiko:hero + numiko:course-search',
                hero_inner, ground='var(--primary)', dark=True,
                pad='%dpx 0 %dpx' % (PAD, PAD))
 
@@ -647,7 +615,7 @@ def finder_page():
         f'font-weight:500">{esc(f)}' + icon('chevron-down', 18) + '</span>'
         for f in FILTERS)
     filters = sec(
-        'Filter results|numiko:course-filters (reuse - confirm machine name)',
+        'Filter results|numiko:course-filters',
         f'<h2 style="font-size:{T["xxl"]}px;color:var(--themed-text);'
         'margin:0 0 33px">Filter results</h2>'
         '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">'
@@ -655,7 +623,7 @@ def finder_page():
         ground='var(--primary)', dark=True, pad='0 0 %dpx' % PAD)
 
     count = sec(
-        'Result count|numiko:course-results (reuse - confirm machine name)',
+        'Result count|numiko:course-results',
         '<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">'
         f'<span style="font-size:{T["m"]}px;font-weight:500;'
         'color:var(--heading)">1 - 5 of 47 Results</span>'
@@ -668,11 +636,11 @@ def finder_page():
         if flag:
             closed_seen[0] = True
         return _result(it, flag)
-    results = sec('Result list|numiko:project-result (NEW)',
+    results = sec('Result list|numiko:project-result',
                   ''.join(row(it) for it in LISTING), pad='0 0 22px')
 
     pager = sec(
-        'Pagination|numiko:pager (reuse - confirm machine name)',
+        'Pagination|numiko:pager',
         '<div style="display:flex;align-items:center;gap:22px;'
         f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
         '<span style="opacity:.45">Previous page</span>'
@@ -764,6 +732,7 @@ COLL_COURSES = [
 
 
 def _acc_item(title, body='', open_=False, flag=''):
+    flag = (flag or '').strip()
     """One accordion item, drawn to the live component: a full-width trigger
     row with the title left and the control right, 22px of padding above and
     below, items separated by a single keyline."""
@@ -846,44 +815,16 @@ def collection_page():
     head, body = accordion(items, label=('Research projects', ann_new('New slice')))
 
     slice_ = sec(
-        'Project collection|numiko:project-collection (NEW)',
+        'Project collection|numiko:project-collection',
         panel_live('<div class="g">'
               f'<div style="{PANEL_L}">' + head
-              + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">One item per course, listing that '
-                'course’s projects in this collection. A project on '
-                'several courses appears under each of them.</p>'
               + '</div>'
               f'<div style="{PANEL_R}">' + body
               + '</div></div>'),
         pad='%dpx 0' % PAD)
 
-    note = sec(
-        'Note|annotation',
-        measure('<div style="border:1px solid var(--border);border-radius:6px;'
-                'padding:33px;background:var(--white)">'
-                '<div style="display:flex;align-items:center;gap:14px;'
-                'margin-bottom:14px">'
-                f'<strong style="font-size:{T["s"]}px;color:var(--accent)">'
-                'What this replaces</strong>' + ann_new() + '</div>'
-                f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">Today this page carries one rich-text '
-                'section per course, each repeating the same sentence and '
-                'listing its projects by hand. Seven sections, sixteen '
-                'projects, all maintained manually. The slice above draws the '
-                'same thing from the projects themselves.</p>'
-                '<p style="margin:16px 0 0;font-size:%gpx;line-height:1.6;'
-                'color:var(--body)">Status is a new field, so live does not '
-                'carry it yet. The states shown here are illustrative, except '
-                'Virome metagenomics, whose deadline of 1 December 2026 has '
-                'in fact passed — on live it still reads as accepting '
-                'applications, which is the problem the automatic status '
-                'solves.</p>' % T['s']
-                + '</div>'),
-        pad='0 0 %dpx' % PAD)
-
     return ('<div data-theme="graduate">'
-            + hero + strip + about + slice_ + note + '</div>')
+            + hero + strip + about + slice_ + '</div>')
 
 
 # ============================== retired: course page changes ===========
@@ -922,6 +863,7 @@ MODULES = [
 
 def _field(label, value, note='', flag=''):
     """An editor-facing field, drawn so the three options can be compared."""
+    flag = (flag or '').strip()
     return (
         '<div style="padding:16px 0;border-top:1px solid var(--border)">'
         '<div style="display:flex;align-items:center;gap:14px;'
@@ -1046,7 +988,7 @@ def course_page():
         'Core components is a single sentence, so two sentences is all of it.')
 
     options = sec(
-        'Course information sheets: options A, B and C|decision (NEW)',
+        'Course information sheets: options A, B and C|decision',
         panel('<div class="g"><div style="grid-column:1 / span 12">'
               + _h2('Course information sheets',
                     ann_unresolved('Question 6 — which option?'))
@@ -1082,30 +1024,5 @@ def project_closed():
                 f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
                 ground='var(--primary)', pad='18px 0')
-    note = sec(
-        'Note|annotation',
-        measure('<div style="border:1px solid var(--border);border-radius:6px;'
-                'padding:33px;background:var(--white)">'
-                '<div style="display:flex;align-items:center;gap:14px;'
-                'margin-bottom:14px">'
-                f'<strong style="font-size:{T["s"]}px;color:var(--accent)">'
-                'Closed</strong>' + ann_new()
-                + ' ' + ann_unresolved('Button label is 1.57:1 - readable?')
-                + '</div>'
-                f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.6;'
-                'color:var(--body)">The status follows the deadline rather '
-                'than being set by hand. Everything below the hero is '
-                'unchanged, which is the point: the project stays readable '
-                'after it closes, and only the action goes away. The button '
-                'is disabled rather than removed so the deadline keeps its '
-                'context.</p>'
-                f'<p style="margin:16px 0 0;font-size:{T["s"]}px;'
-                'line-height:1.6;color:var(--body)">Oxford\'s own disabled '
-                'colours put the button label at 1.57:1 against its fill, '
-                'which is below the point of being readable. Accessibility '
-                'rules exempt disabled controls, so it passes, but the chip '
-                'and the date are carrying the meaning here, not the '
-                'button.</p></div>'),
-        pad='%dpx 0' % PAD)
     return ('<div data-theme="graduate">'
-            + project_hero(closed=True) + strip + note + '</div>')
+            + project_hero(closed=True) + strip + '</div>')
