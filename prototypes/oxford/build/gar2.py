@@ -31,6 +31,7 @@ import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ox_sheet as S
+import ox_chrome as chrome
 
 T, PAD, PAD_BIG, GUTTER = S.T, S.PAD, S.PAD_BIG, S.GUTTER
 MEASURE = 1034      # the hero's own text measure, off the live page
@@ -528,7 +529,7 @@ def project_page():
     # invented disclaimer would be worse than an absent one.
 
     return ('<div data-theme="graduate">'
-            + hero + strip + keyfacts + body + cta + '</div>')
+            + chrome.header() + hero + strip + keyfacts + body + cta + chrome.footer() + '</div>')
 
 
 # ============================== board 2: the project finder ============
@@ -656,7 +657,7 @@ def finder_page():
         pad='0 0 %dpx' % PAD)
 
     return ('<div data-theme="graduate">'
-            + hero + filters + count + results + pager + '</div>')
+            + chrome.header() + hero + filters + count + results + pager + chrome.footer() + '</div>')
 
 
 # ============================== board 3: the project collection page ===
@@ -824,7 +825,7 @@ def collection_page():
         pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + hero + strip + about + slice_ + '</div>')
+            + chrome.header() + hero + strip + about + slice_ + chrome.footer() + '</div>')
 
 
 # ============================== retired: course page changes ===========
@@ -1025,4 +1026,4 @@ def project_closed():
                 'Show contents' + icon('chevron-down', 18) + '</span>',
                 ground='var(--primary)', pad='18px 0')
     return ('<div data-theme="graduate">'
-            + project_hero(closed=True) + strip + '</div>')
+            + chrome.header() + project_hero(closed=True) + strip + '</div>')

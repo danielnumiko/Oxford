@@ -84,14 +84,14 @@
       "y": 0
     },
     "gar-collection.dc.html": {
-      "h": 2186,
+      "h": 3439,
       "page": "gar",
       "w": 1920,
       "x": 5400,
       "y": 0
     },
     "gar-finder.dc.html": {
-      "h": 3292,
+      "h": 4545,
       "page": "gar",
       "title": "Find a research project · listing",
       "w": 1920,
@@ -99,7 +99,7 @@
       "y": 0
     },
     "gar-project-closed.dc.html": {
-      "h": 695,
+      "h": 827,
       "page": "gar",
       "title": "Research project page · closed",
       "w": 1920,
@@ -107,7 +107,7 @@
       "y": 0
     },
     "gar-project.dc.html": {
-      "h": 4774,
+      "h": 6027,
       "page": "gar",
       "title": "Research project page · with Phase 2 fields",
       "w": 1920,
