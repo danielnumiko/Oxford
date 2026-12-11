@@ -71,7 +71,6 @@ BOARDS = [
     ('gar-project', 'Research project page · with Phase 2 fields', G.project_page),
     ('gar-finder', 'Find a research project · listing', G.finder_page),
     ('gar-collection', 'Project collection page · new slice', G.collection_page),
-    ('gar-course', 'Course page changes · link + module summaries', G.course_page),
 ]
 
 if __name__ == '__main__':

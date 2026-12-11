@@ -872,7 +872,12 @@ def collection_page():
             + hero + strip + about + slice_ + note + '</div>')
 
 
-# ============================== board 4: course page changes ===========
+# ============================== retired: course page changes ===========
+#
+# Dropped from the canvas on 11 December 2026. Section 4 needs no mockup:
+# the deliverable is one line of copy on a button and slice that already
+# exist. Section 7 is a decision, not a page. Kept here only so the module
+# comparison can be rebuilt if GAR asks to see it.
 #
 # Section 4 of the brief: course pages link to the finder instead of listing
 # projects. Section 7: taught modules stay as accordion items, and course

@@ -90,13 +90,6 @@
       "x": 5400,
       "y": 0
     },
-    "gar-course.dc.html": {
-      "h": 2645,
-      "page": "gar",
-      "w": 1920,
-      "x": 8100,
-      "y": 0
-    },
     "gar-finder.dc.html": {
       "h": 3292,
       "page": "gar",
@@ -1715,8 +1708,8 @@
       "page": "gar",
       "text": "WHAT THESE TWO BOARDS DO NOT ANSWER\n\n1. The per-course link is manual. Paul's position is that each course page carries a hand-entered link to this listing. That is the same manual maintenance the programme exists to remove: the connected-course field already knows the relationship. A course with no projects, or an editor who forgets, shows nothing and nobody finds out.\n\n2. There is no count on the course page. If the link were generated rather than typed, the course page could say how many projects there are. As drawn, the course page cannot tell an applicant that projects exist at all.\n\n3. The listing has no stated default. Projects persist after closing. If the listing shows everything by default then between admissions cycles it is entirely closed projects and reads as broken. Marked on the board.\n\n4. No empty state, no between-cycles state, no zero-results state is specified anywhere in the brief.\n\n5. UNIQplus is not drawn. It has different fields, its own subject grouping, no course connection and is hidden from this listing. It is a second product sharing a content type, and it needs its own board and its own estimate line.",
       "w": 1920,
-      "x": 7390,
-      "y": 0
+      "x": 7402,
+      "y": -511
     },
     "gar-t-gar-finder": {
       "kind": "title1",
@@ -2149,7 +2142,6 @@
       "y": 20772
     },
     "pat-n-pat-t1-today": {
-      "fill": "grey",
       "page": "patterns",
       "text": "The control. Every promotion on the live page is this object: a white card with a 16:9 crop on top, a heading, two lines and a link.\n\nDrawn here only so the other four have something to be measured against. Note what it already does badly - the three cards are different heights because the copy is, so the links land at three different places and the row has a ragged foot.",
       "w": 1920,
@@ -3333,8 +3325,7 @@
     "pat-k2-disclose.dc.html",
     "gar-project.dc.html",
     "gar-finder.dc.html",
-    "gar-collection.dc.html",
-    "gar-course.dc.html"
+    "gar-collection.dc.html"
   ],
   "pages": [
     {
