@@ -101,6 +101,9 @@ def main():
     print('sync:')
     load('sync', os.path.join(HERE, 'sync_check.py')).check()
 
+    print('journey:')
+    load('journey', os.path.join(HERE, 'journey_check.py')).check()
+
 
 if __name__ == '__main__':
     main()

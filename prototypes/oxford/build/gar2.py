@@ -605,7 +605,11 @@ def _result(it, flag=False):
 
 def finder_page():
     hero_inner = (
+        # The finder is entered from the course page, so the course sits in
+        # the trail and is the way back to it. The crumb follows the journey
+        # the prototype walks; a real build would vary it by entry point.
         crumb(['Home', 'Admissions', 'Graduate', 'Courses',
+               (C['title'], 'gar-course.dc.html'),
                'Find a research project'])
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:66px;'
           'align-items:end;margin-top:40px">'
