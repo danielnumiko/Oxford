@@ -579,24 +579,21 @@ def project_hero(closed=False):
 def _project_facts():
     """Every structured field of the project, in one card in the hero.
 
-    They used to sit in two places: four here and six more in a Key facts
-    panel further down, so a reader had to look twice and hold which was
-    where. They are one kind of thing, read in one glance, so they are one
-    card. Ordered by what someone deciding whether to apply reaches for
-    first, with the administrative detail last.
+    Ten fields drawn at one weight read as a wall: the eye has nowhere to
+    start and everything asks for attention at once. They do not matter
+    equally, though. Four of them are what somebody decides on, and the
+    rest are detail they check once they have decided to read on.
 
-    Drawn as the course page draws its own hero blocks, because this is the
-    same furniture doing the same job: --border card, 5px radius, 22x33
-    padding, a gold icon and 16.5 to a label/value stack. Rows after the
-    first are ruled, so ten fields still read as rows rather than as a wall.
+    So the card is in two registers. The four carry an icon and sit in
+    their own row, drawn as the course page draws its hero blocks: --border
+    card, 5px radius, 22x33 padding, gold icon, 16.5 to a label/value
+    stack. The other six follow a rule as quiet label-and-value pairs, no
+    icons, two columns. Same card, same card's worth of information, but
+    now it has a top and a bottom.
     """
-    def cell(ic, label, value, span=1, rule=False):
+    def cell(ic, label, value):
         return (
-            '<div style="display:flex;gap:16.5px;'
-            + ('grid-column:span %d;' % span if span > 1 else '')
-            + ('padding-top:22px;border-top:1px solid var(--keyline);'
-               if rule else '')
-            + '">'
+            '<div style="display:flex;gap:16.5px">'
             + icon(ic, 22, 'var(--accent)', 'flex:none;margin-top:2px')
             + '<div>'
             f'<span style="display:block;font-size:{T["xs"]}px;'
@@ -604,6 +601,16 @@ def _project_facts():
             f'<span style="display:block;margin-top:2px;font-size:{T["s"]}px;'
             f'color:var(--heading)">{value}</span>'
             '</div></div>')
+
+    def quiet(label, value):
+        """A detail: label and value on one line, nothing drawing the eye."""
+        return (
+            '<div style="display:flex;gap:22px;align-items:baseline">'
+            f'<span style="flex:0 0 46%;font-size:{T["xs"]}px;'
+            f'color:var(--body)">{esc(label)}</span>'
+            f'<span style="font-size:{T["xs"]}px;'
+            f'color:var(--heading)">{value}</span></div>')
+
     sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
            f'{esc(P["sup_ox"])}</span>')
     collection = (f'<a href="gar-collection.dc.html" class="u" '
@@ -612,25 +619,26 @@ def _project_facts():
            f'{esc(P["ref"])}</span>')
     return (
         '<div style="background:var(--border);border-radius:5px;'
-        'padding:22px 33px;margin-top:44px;display:grid;'
-        'grid-template-columns:repeat(4,1fr);gap:22px 44px;'
-        'align-items:start">'
-        # what someone deciding whether to apply reads first
+        'padding:22px 33px;margin-top:44px">'
+        # what somebody deciding whether to apply reads first
+        + '<div style="display:grid;grid-template-columns:repeat(4,1fr);'
+          'gap:44px;align-items:start">'
         + cell('person', 'Supervisor(s)', sup)
         + cell('funding', 'Funding', esc(P['funding_status']))
         + cell('calendar', 'Application deadline', esc(P['deadline']))
         + cell('time', 'Year of entry', esc(P['entry']))
-        # then what the project is and how it runs
-        + cell('hourglass', 'Mode of study and expected length',
-               esc(P['mode']), rule=True)
-        + cell('people', 'Places available', esc(P['places']), rule=True)
-        + cell('tag', 'Subject area', esc(P['subject']), rule=True)
-        + cell('collection', 'Project collection', collection, rule=True)
-        # then the administrative detail, which nobody decides on
-        + cell('book', 'Course offering this project', _courses(),
-               span=2, rule=True)
-        + cell('hash', 'Reference ID', ref, span=2, rule=True)
-        + '</div>')
+        + '</div>'
+        # and the detail they check afterwards, kept quiet
+        + '<div style="margin-top:22px;padding-top:22px;'
+          'border-top:1px solid var(--keyline);display:grid;'
+          'grid-template-columns:repeat(2,1fr);gap:11px 66px">'
+        + quiet('Mode of study and expected length', esc(P['mode']))
+        + quiet('Subject area', esc(P['subject']))
+        + quiet('Places available', esc(P['places']))
+        + quiet('Project collection', collection)
+        + quiet('Course offering this project', _courses())
+        + quiet('Reference ID', ref)
+        + '</div></div>')
 
 
 def project_page():
