@@ -614,7 +614,8 @@ def _project_facts(closed=False, columns=3, flush=False):
     """
     def cell(ic, label, value):
         return (
-            '<div style="display:flex;gap:11px">'
+            '<div style="display:flex;gap:11px;break-inside:avoid;'
+            'padding-bottom:16.5px">'
             + icon(ic, 18, 'var(--accent)', 'flex:none;margin-top:2px')
             + '<div>'
             f'<span style="display:block;font-size:{T["xs"]}px;line-height:1.2;'
@@ -630,10 +631,13 @@ def _project_facts(closed=False, columns=3, flush=False):
            f'{esc(P["ref"])}</span>')
     return (
         '<div style="background:var(--border);border-radius:5px;'
-        'padding:22px 33px;%s;display:grid;'
-        'grid-template-columns:repeat(%d,1fr);gap:16.5px 44px;'
-        'align-items:start">' % ('margin:0' if flush else 'margin-top:44px',
-                                 columns)
+        # A grid aligns rows, so one tall cell (the supervisors, the course
+        # list) sets the height of every cell beside it and strands the one
+        # below in white space. These are independent facts with no reason
+        # to line up across the box, so they flow in columns instead and
+        # pack against each other. break-inside keeps a cell whole.
+        'padding:22px 33px 5.5px;%s;column-count:%d;column-gap:44px">'
+        % ('margin:0' if flush else 'margin-top:44px', columns)
         # single-line fields first, so the grid stays on a steady step
         + cell('info', 'Status',
                'Closed' if closed else 'Accepting applications')
