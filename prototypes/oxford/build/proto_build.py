@@ -185,14 +185,23 @@ admissions site, in teal and gold.">
                     // assigning over it makes every push throw
   var sheet = null;
 
-  var HOTSPOTS = [
-    ':host(.spots) a[href$=".html"]{',
-    '  outline:3px dashed #FF3DA6;outline-offset:3px;border-radius:2px;',
-    '  animation:hs 1.7s ease-in-out infinite}',
-    '@keyframes hs{',
-    '  0%,100%{outline-color:#FF3DA6}',
-    '  50%{outline-color:rgba(255,61,166,.3)}}'
-  ].join(' ');
+  // The same cursor as the switch, carried on a magenta disc pinned to the
+  // corner of whatever it marks. The dashes say how far the target reaches;
+  // the disc is what the eye actually lands on.
+  var CURSOR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'"
+    + " viewBox='0 0 24 24'%3E%3Cpath d='M7.2 2.6 18.5 13.9 13.4 14.4 16.4"
+    + " 20.3 14 21.5 11 15.6 7.2 19.2Z' fill='%23fff'/%3E%3C/svg%3E";
+  var HOTSPOTS =
+    ':host(.spots) a[href$=".html"]{position:relative;'
+    + 'outline:3px dashed #FF3DA6;outline-offset:3px;border-radius:2px}'
+    // The disc is a pseudo-element, so it adds nothing to the page's own
+    // markup, and it ignores the pointer so it can never swallow a click.
+    + ':host(.spots) a[href$=".html"]::after{content:"";position:absolute;'
+    + 'top:-15px;right:-15px;width:30px;height:30px;border-radius:50%;'
+    + 'background:#FF3DA6 url("' + CURSOR + '") 53% 47%/16px 16px no-repeat;'
+    + 'box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;z-index:9999;'
+    + 'animation:hs 1.7s ease-in-out infinite}'
+    + '@keyframes hs{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}';
 
 
   // Every page, in journey order.
