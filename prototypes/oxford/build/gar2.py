@@ -156,15 +156,17 @@ def crumb(parts):
                    % ('opacity:.85;font-weight:500' if not last
                       else 'opacity:1', body))
     # 17.6, which is what the current-state boards set a breadcrumb at.
-    # Live rules the crumb off from the header above and the hero below,
-    # edge to edge rather than inside the container, so the negative margin
-    # takes the rule back out to the band's own width.
+    # The crumb is a strip of its own between the header and the hero, so
+    # it sits flush under the header rather than inside the hero's top
+    # padding: the negative top margin cancels that padding, and the side
+    # margins take its rule out to the band's full width. The rule above it
+    # is the header's own bottom keyline, so the crumb carries only one, on
+    # the underside.
     return ('<nav style="font-size:%gpx;color:var(--themed-text);'
             'display:flex;flex-wrap:wrap;align-items:center;'
-            'margin:0 -%dpx;padding:16px %dpx;'
-            'border-top:1px solid var(--keyline);'
+            'margin:-%dpx -%dpx 0;padding:16px %dpx;'
             'border-bottom:1px solid var(--keyline)">%s</nav>'
-            % (T['s'], GUTTER, GUTTER, ''.join(out)))
+            % (T['s'], PAD, GUTTER, GUTTER, ''.join(out)))
 
 
 def measure(inner, w=MEASURE):
