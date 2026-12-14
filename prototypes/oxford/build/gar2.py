@@ -57,6 +57,7 @@ def icon(name, size=20, colour='currentColor', style=''):
         'arrow-right': '<path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
         'time': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M10 5.5V10l3 2" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
         'calendar': '<rect x="2.75" y="4" width="14.5" height="13.25" rx="1.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.75 8h14.5M6.5 2.75v2.5M13.5 2.75v2.5" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
+        'info': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M10 9.25v4.25" fill="none" stroke="CC" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.4" r="1" fill="CC"/>',
         'language': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.5 10h15M10 2.5c2 2.2 3 4.8 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.8-3-7.5s1-5.3 3-7.5z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/>',
     }[name].replace('CC', colour)
     return ('<svg width="%d" height="%d" viewBox="0 0 20 20" aria-hidden="true" style="%s">%s</svg>'
@@ -1036,10 +1037,37 @@ def _deadline_box():
         '</div>')
 
 
-def _hero_image():
-    return ('<img src="%s" alt="" data-block="Hero image|numiko:media" '
-            'style="display:block;width:100%%;height:660px;object-fit:cover;'
-            'margin-top:44px">' % HERO_IMAGE)
+HERO_CAPTION = ('The Life and Mind Building is home to the Department of '
+                'Biology')
+
+
+def hero_media():
+    """The photograph and its caption, as one rounded block on the grey.
+
+    Live does not run this inside the teal band. The band ends and the image
+    begins at the same y, on the page ground: 1788 wide with 8px on the top
+    two corners and the image clipped to them. The caption carries the bottom
+    two, cream with an info icon and the credit in --body at 14.08/500, and
+    the section menu begins exactly where the caption ends. Nothing pads
+    above or below.
+
+    Sitting outside the band also puts this in the light scope, which is
+    where the hero-caption tokens already carry the values live uses, so none
+    of the three colours has to be named here.
+    """
+    return sec(
+        'Hero image|numiko:media',
+        '<div style="overflow:hidden;border-radius:8px 8px 0 0">'
+        + f'<img src="{HERO_IMAGE}" alt="" style="display:block;width:100%;'
+          'height:660px;object-fit:cover"></div>'
+        + '<div style="display:flex;align-items:center;gap:5.5px;'
+          'padding:16.5px;background:var(--hero-caption-background);'
+          'border-radius:0 0 8px 8px">'
+        + icon('info', 22, 'var(--hero-caption-icon)', 'flex:none')
+        + f'<span style="font-size:{T["xs"]}px;font-weight:500;'
+          f'color:var(--body)">{esc(HERO_CAPTION)}</span>'
+        + '</div>',
+        ground=GREY_GROUND, pad='0')
 
 
 def _mode_card(name, length):
@@ -1115,8 +1143,7 @@ def course_page():
         + ''.join(_mode_card(n, l) for n, l in MODES)
         + '</div>'
         # live's order below the cards: deadlines, then the photograph
-        + _deadline_box()
-        + _hero_image(),
+        + _deadline_box(),
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
 
@@ -1179,7 +1206,7 @@ def course_page():
         pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + strip
+            + chrome.header() + hero + hero_media() + strip
             + grey_region(about + projects)
             + chrome.footer() + '</div>')
 
