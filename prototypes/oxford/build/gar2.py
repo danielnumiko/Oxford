@@ -396,10 +396,12 @@ PANEL_R = 'grid-column:5 / span 8;padding-right:66px'
 
 
 def _fact(label, value, flags=''):
+    """One field of the content type, read straight out rather than typed
+    into a slice. Ruled above, so a list of them reads as one block."""
     return (
-        '<div style="display:grid;grid-template-columns:320px 1fr;gap:48px;'
-        'padding:26px 0;border-top:1px solid var(--border)">'
-        f'<dt style="font-size:{T["s"]}px;line-height:1.4;font-weight:500;'
+        '<div style="display:grid;grid-template-columns:320px 1fr;gap:44px;'
+        'padding:22px 0;border-top:1px solid var(--keyline)">'
+        f'<dt style="font-size:{T["s"]}px;font-weight:500;'
         f'color:var(--accent)">{esc(label)}</dt>'
         f'<dd style="margin:0;font-size:{T["m"]}px;line-height:1.6;'
         f'color:var(--body)">{value}{flags}</dd></div>')
@@ -617,48 +619,44 @@ def project_page():
                 ground='var(--primary)', pad='%dpx 0' % 33,
                 extra='border-top:1px solid var(--keyline);')
 
-    # label, value, flag, open-by-default.
-    # The brief puts supervisors, funding status and the key dates near the
-    # top, so those three are open; the rest follow live and stay collapsed.
-    FACTS = [
-        # Supervisors, funding status and the key dates now sit in the hero.
-        # Only the longer funding wording stays here, which is where the call
-        # asked for it to live.
-        ('Funding', esc(P['funding_text']), ann_new('New: status'), False),
+    # Every one of these is a field on the content type: an id, a taxonomy
+    # term, two relationships, a number, a mode. GAR's back end flagged that
+    # pulling them into accordion items means either wiring each field into a
+    # slice or asking an editor to type the information a second time, and
+    # both are work for no reader benefit. They are a plain list now, which
+    # is what the content model already describes. The only part of the old
+    # accordion that was really prose, the longer funding wording, moves down
+    # into the body with the rest of the writing.
+    FIELDS = [
         ('Reference ID',
          f'<span style="font-variant-numeric:tabular-nums">{esc(P["ref"])}</span>',
          ann_new() + ' '
-         + ann_unresolved('Proposed - auto-generated, or dept-entered too?'),
-         False),
-        ('Course offering this project', _courses(), '', False),
+         + ann_unresolved('Proposed - auto-generated, or dept-entered too?')),
+        ('Course offering this project', _courses(), ''),
         ('Subject area', esc(P['subject']),
-         ann_new() + ' ' + ann_unresolved('Taxonomy not yet defined'), False),
+         ann_new() + ' ' + ann_unresolved('Taxonomy not yet defined')),
         ('Project collection',
          f'<a href="gar-collection.dc.html" class="u">'
-         f'{esc(P["collection"])}</a>', ann_new(), False),
-        ('Places available', esc(P['places']), '', False),
-        ('Mode of study and expected length', esc(P['mode']), '', False),
+         f'{esc(P["collection"])}</a>', ann_new()),
+        ('Places available', esc(P['places']), ''),
+        ('Mode of study and expected length', esc(P['mode']), ''),
     ]
-    items = [_acc_item(lbl,
-                       f'<div style="font-size:{T["s"]}px;line-height:1.6;'
-                       f'color:var(--body)">{val}</div>',
-                       open_=op, flag=flag)
-             for lbl, val, flag, op in FACTS]
-    head, acc = accordion(items, label=('Key facts',))
-
     keyfacts = sec(
-        'Key facts|numiko:accordion',
+        'Key facts|numiko:key-facts',
         panel_live('<div class="g">'
-              f'<div style="{PANEL_L}">' + head
+              f'<div style="{PANEL_L}">' + _h2('Key facts')
               + '</div>'
-              f'<div style="{PANEL_R}">' + acc
-              + '</div></div>'),
+              f'<div style="{PANEL_R}">'
+              + '<dl style="margin:0;border-bottom:1px solid var(--keyline)">'
+              + ''.join(_fact(l, v, f) for l, v, f in FIELDS)
+              + '</dl></div></div>'),
         pad='%dpx 0' % PAD)
 
     body = sec(
         'Rich text|numiko:rich-text',
         splits(
-        _split('Project description',
+        _split('Funding', _paras([P['funding_text']]), ann_new('New: status'))
+        , _split('Project description',
                _paras(P_DESC)
                + _h3('Skills required') + _ul(P_SKILLS_REQ)
                + _h3('Skills to be developed') + _ul(P_SKILLS_DEV))
