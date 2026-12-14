@@ -60,6 +60,12 @@ def icon(name, size=20, colour='currentColor', style=''):
         'person': '<circle cx="10" cy="7" r="3.25" fill="none" stroke="CC" stroke-width="1.6"/><path d="M4 16.5c0-3 2.7-4.75 6-4.75s6 1.75 6 4.75" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
         'funding': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M12 7.25H9.4a1.9 1.9 0 000 3.8h1.2a1.9 1.9 0 010 3.8H8M10 6v1.25M10 14.85v1.25" fill="none" stroke="CC" stroke-width="1.5" stroke-linecap="round"/>',
         'close': '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="CC" stroke-width="2" stroke-linecap="round"/>',
+        'book': '<path d="M3.5 4.5h5.1c.8 0 1.4.6 1.4 1.4v10c0-.8-.6-1.4-1.4-1.4H3.5zM16.5 4.5h-5.1c-.8 0-1.4.6-1.4 1.4v10c0-.8.6-1.4 1.4-1.4h5.1z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/>',
+        'tag': '<path d="M10.2 2.8H17v6.8l-7.4 7.4a1.4 1.4 0 01-2 0l-4.8-4.8a1.4 1.4 0 010-2z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13.5" cy="6.3" r="1.05" fill="CC"/>',
+        'collection': '<path d="M10 2.6l7 3.6-7 3.6-7-3.6z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 10.2l7 3.6 7-3.6M3 13.9l7 3.6 7-3.6" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+        'hash': '<path d="M7.6 3l-1.6 14M14.4 3l-1.6 14M3.2 7.2h13.6M2.6 12.8h13.6" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
+        'people': '<circle cx="7.6" cy="7" r="2.9" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.2 16.4c0-2.7 2.4-4.3 5.4-4.3s5.4 1.6 5.4 4.3" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/><path d="M13.4 4.6a2.9 2.9 0 010 5.6M14.6 12.4c2.1.4 3.4 1.8 3.4 4" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
+        'hourglass': '<path d="M5.5 2.8h9M5.5 17.2h9M6.6 2.8v3.1c0 1.9 3.4 2.7 3.4 4.1s-3.4 2.2-3.4 4.1v3.1M13.4 2.8v3.1c0 1.9-3.4 2.7-3.4 4.1s3.4 2.2 3.4 4.1v3.1" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
         'info': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M10 9.25v4.25" fill="none" stroke="CC" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.4" r="1" fill="CC"/>',
         'language': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.5 10h15M10 2.5c2 2.2 3 4.8 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.8-3-7.5s1-5.3 3-7.5z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/>',
     }[name].replace('CC', colour)
@@ -571,20 +577,26 @@ def project_hero(closed=False):
 
 
 def _project_facts():
-    """Supervisors, funding status and the key dates, in the hero.
+    """Every structured field of the project, in one card in the hero.
 
-    The brief puts these three near the top of a research project page, and
-    the call was specific that funding should read as a concise status there
-    with the longer wording kept elsewhere. They were all inside the Key
-    facts accordion, which is below the fold and shut.
+    They used to sit in two places: four here and six more in a Key facts
+    panel further down, so a reader had to look twice and hold which was
+    where. They are one kind of thing, read in one glance, so they are one
+    card. Ordered by what someone deciding whether to apply reaches for
+    first, with the administrative detail last.
 
     Drawn as the course page draws its own hero blocks, because this is the
     same furniture doing the same job: --border card, 5px radius, 22x33
-    padding, a gold icon and 16.5 to a label/value stack.
+    padding, a gold icon and 16.5 to a label/value stack. Rows after the
+    first are ruled, so ten fields still read as rows rather than as a wall.
     """
-    def cell(ic, label, value):
+    def cell(ic, label, value, span=1, rule=False):
         return (
-            '<div style="display:flex;gap:16.5px">'
+            '<div style="display:flex;gap:16.5px;'
+            + ('grid-column:span %d;' % span if span > 1 else '')
+            + ('padding-top:22px;border-top:1px solid var(--keyline);'
+               if rule else '')
+            + '">'
             + icon(ic, 22, 'var(--accent)', 'flex:none;margin-top:2px')
             + '<div>'
             f'<span style="display:block;font-size:{T["xs"]}px;'
@@ -594,15 +606,30 @@ def _project_facts():
             '</div></div>')
     sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
            f'{esc(P["sup_ox"])}</span>')
+    collection = (f'<a href="gar-collection.dc.html" class="u" '
+                  f'style="color:inherit">{esc(P["collection"])}</a>')
+    ref = (f'<span style="font-variant-numeric:tabular-nums">'
+           f'{esc(P["ref"])}</span>')
     return (
         '<div style="background:var(--border);border-radius:5px;'
         'padding:22px 33px;margin-top:44px;display:grid;'
-        'grid-template-columns:repeat(4,1fr);gap:44px;'
+        'grid-template-columns:repeat(4,1fr);gap:22px 44px;'
         'align-items:start">'
+        # what someone deciding whether to apply reads first
         + cell('person', 'Supervisor(s)', sup)
         + cell('funding', 'Funding', esc(P['funding_status']))
         + cell('calendar', 'Application deadline', esc(P['deadline']))
         + cell('time', 'Year of entry', esc(P['entry']))
+        # then what the project is and how it runs
+        + cell('hourglass', 'Mode of study and expected length',
+               esc(P['mode']), rule=True)
+        + cell('people', 'Places available', esc(P['places']), rule=True)
+        + cell('tag', 'Subject area', esc(P['subject']), rule=True)
+        + cell('collection', 'Project collection', collection, rule=True)
+        # then the administrative detail, which nobody decides on
+        + cell('book', 'Course offering this project', _courses(),
+               span=2, rule=True)
+        + cell('hash', 'Reference ID', ref, span=2, rule=True)
         + '</div>')
 
 
@@ -619,38 +646,6 @@ def project_page():
                 ground='var(--primary)', pad='%dpx 0' % 33,
                 extra='border-top:1px solid var(--keyline);')
 
-    # Every one of these is a field on the content type: an id, a taxonomy
-    # term, two relationships, a number, a mode. GAR's back end flagged that
-    # pulling them into accordion items means either wiring each field into a
-    # slice or asking an editor to type the information a second time, and
-    # both are work for no reader benefit. They are a plain list now, which
-    # is what the content model already describes. The only part of the old
-    # accordion that was really prose, the longer funding wording, moves down
-    # into the body with the rest of the writing.
-    FIELDS = [
-        ('Reference ID',
-         f'<span style="font-variant-numeric:tabular-nums">{esc(P["ref"])}</span>',
-         ann_new() + ' '
-         + ann_unresolved('Proposed - auto-generated, or dept-entered too?')),
-        ('Course offering this project', _courses(), ''),
-        ('Subject area', esc(P['subject']),
-         ann_new() + ' ' + ann_unresolved('Taxonomy not yet defined')),
-        ('Project collection',
-         f'<a href="gar-collection.dc.html" class="u">'
-         f'{esc(P["collection"])}</a>', ann_new()),
-        ('Places available', esc(P['places']), ''),
-        ('Mode of study and expected length', esc(P['mode']), ''),
-    ]
-    keyfacts = sec(
-        'Key facts|numiko:key-facts',
-        panel_live('<div class="g">'
-              f'<div style="{PANEL_L}">' + _h2('Key facts')
-              + '</div>'
-              f'<div style="{PANEL_R}">'
-              + '<dl style="margin:0;border-bottom:1px solid var(--keyline)">'
-              + ''.join(_fact(l, v, f) for l, v, f in FIELDS)
-              + '</dl></div></div>'),
-        pad='%dpx 0' % PAD)
 
     body = sec(
         'Rich text|numiko:rich-text',
@@ -689,7 +684,7 @@ def project_page():
 
     return ('<div data-theme="graduate">'
             + chrome.header() + hero + strip
-            + grey_region(keyfacts + body + cta)
+            + grey_region(body + cta)
             + chrome.footer() + '</div>')
 
 
