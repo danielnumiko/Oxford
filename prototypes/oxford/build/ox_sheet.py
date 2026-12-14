@@ -174,6 +174,17 @@ def token_layer():
 # replaced by its token. Nothing else about it has changed - same selectors,
 # same geometry, same transitions, same comments.
 BODY = """
+/* Oxford serves Tiempos Headline itself rather than from a font service,
+   as one @font-face at weight 400 pointing at the Light cut, with headings
+   set to 500. Only 400 exists, and 500 against 400 is below the threshold
+   at which browsers synthesise bold, so live renders Light plain. Declaring
+   it the same way here renders the same thing.
+   Live's own stack falls back to sans-serif. The serif fallbacks are kept
+   here so a board that cannot reach the file degrades to a serif rather
+   than to DM Sans, which would read as a different design rather than a
+   missing font. */
+@font-face{font-family:"Tiempos Headline";font-weight:400;font-style:normal;
+  font-display:swap;src:url("fonts/TiemposHeadline-Light.otf") format("opentype")}
 *{box-sizing:border-box}
 body{margin:0;background:%(GREY)s;color:%(INK)s;font-family:"DM Sans",Helvetica,Arial,sans-serif;font-size:22px;line-height:1.6;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:"Tiempos Headline","Source Serif 4",Georgia,serif;font-weight:500;margin:0;line-height:1.2}

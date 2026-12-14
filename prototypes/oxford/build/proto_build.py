@@ -82,8 +82,10 @@ def build():
         io.open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8').write(
             DOC.format(title=title, head=head, body=body))
 
+    os.makedirs(os.path.join(OUT, 'fonts'))
     for asset in ('img/oxford-logo.svg', 'logo-overlay.svg',
-                  'img/387a8873-jpg-avif.jpg'):
+                  'img/387a8873-jpg-avif.jpg',
+                  'fonts/TiemposHeadline-Light.otf'):
         shutil.copyfile(os.path.join(SRC, asset), os.path.join(OUT, asset))
 
     io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(SHELL)
@@ -216,6 +218,16 @@ admissions site, in teal and gold.">
       sheet = sheet.split(':root').join(':host');
       [].forEach.call(doc.head.querySelectorAll('link[rel="stylesheet"]'),
         function (l) { document.head.appendChild(l.cloneNode(true)); });
+      // A browser ignores @font-face inside a shadow root, so Tiempos would
+      // load only for people who already have it installed. Lift the rules
+      // into the document, where they are honoured; their relative URLs
+      // resolve against this page, which is where the fonts folder sits.
+      var faces = sheet.match(/@font-face\s*\{[^}]*\}/g);
+      if (faces) {
+        var fs = document.createElement('style');
+        fs.textContent = faces.join(' ');
+        document.head.appendChild(fs);
+      }
     }
     root.innerHTML = '<style>' + sheet + '</style>' + doc.body.innerHTML;
     view.scrollTop = 0;
