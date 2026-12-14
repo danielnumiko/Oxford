@@ -101,70 +101,72 @@ SHELL = """<!DOCTYPE html>
 <title>Oxford research projects prototype</title>
 <meta name="claude:search" content="A clickable prototype of the Oxford
 University graduate research project pages, shown in a 1920 by 1080 desktop
-viewport that scales to fit the window. You walk the journey from a course
-page to the project finder, a project collection, and a research project page
-in both its open and closed states. It looks like the live ox.ac.uk graduate
+viewport that scales to fit the window. Tabs along the top move between the
+course page, the project finder, a project collection, and a research project
+in its open and closed states. It looks like the live ox.ac.uk graduate
 admissions site, in teal and gold.">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#1b1b1a;
     font-family:"DM Sans",Helvetica,Arial,sans-serif;color:#e7e7e6}
+  /* Tabs sit above the viewport and meet it: the active tab shares the
+     stage's edge, so it reads as the screen you are looking at rather than
+     a button that happens to be lit. */
+  #tabs{position:fixed;left:0;right:0;top:0;height:46px;display:flex;
+    align-items:flex-end;gap:12px;padding:0 16px;font-size:13px;
+    background:#1b1b1a}
+  #strip{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;
+    min-width:0;scrollbar-width:none}
+  #strip::-webkit-scrollbar{display:none}
+  .tab{font:inherit;color:#c9c9c7;background:#2f2f2e;
+    border:1px solid #3d3d3c;border-bottom:none;
+    border-radius:8px 8px 0 0;padding:8px 15px;cursor:pointer;
+    white-space:nowrap;line-height:1.2}
+  .tab:hover{background:#3d3d3c;color:#e7e7e6}
+  .tab.on,.tab.on:hover{background:#15616D;border-color:#15616D;
+    color:#FEFAEC;font-weight:500;padding-bottom:10px}
+  #back{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
+    border-radius:5px;padding:5px 11px;cursor:pointer;margin-bottom:6px;
+    flex:none}
+  #back:hover{background:#4f504e}
+  #back[disabled]{opacity:.4;cursor:default}
+  #hint{opacity:.55;margin-left:auto;margin-bottom:11px;flex:none}
+  @media (max-width:760px){ #hint{display:none} }
+  #wrap{position:fixed;inset:46px 0 0 0;overflow:hidden}
   /* A scaled element still takes up its unscaled box, so centring it with
      grid or flex puts it in the wrong place once it is wider than the
      window. Pin it to the middle and translate it back by half itself. */
-  #wrap{position:fixed;inset:0 0 44px 0;overflow:hidden}
   #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;
     transform-origin:center center;background:#fff;
     box-shadow:0 10px 60px rgba(0,0,0,.55)}
   /* The page is rendered into a shadow root rather than an iframe. An
      iframe here gets an opaque origin, so the shell cannot see which page
      is showing and Back can never light up. The shadow root keeps the
-     page's own CSS off this bar while leaving it all in one document. */
+     page's own CSS off these tabs while leaving it all in one document. */
   #view{width:1920px;height:1080px;overflow-y:auto;overflow-x:hidden}
-  #bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;
-    align-items:center;gap:14px;padding:0 18px;background:#262626;
-    border-top:1px solid #3d3d3c;font-size:13px}
-  #bar span.sep{opacity:.35}
-  #bar .lbl{opacity:.6;flex:none}
-  /* The row scrolls rather than clipping: below about 660px the five
-     buttons no longer fit, and a button you cannot see is a page you
-     cannot reach. */
-  #bar .dim{opacity:.6;margin-left:auto;flex:none}
-  #pages{display:flex;gap:6px;overflow-x:auto;min-width:0;
-    scrollbar-width:none;padding:6px 0}
-  #pages::-webkit-scrollbar{display:none}
-  @media (max-width:720px){ #bar .dim{display:none} }
-  button{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
-    border-radius:5px;padding:5px 11px;cursor:pointer;white-space:nowrap}
-  button:hover{background:#4f504e}
-  button[disabled]{opacity:.4;cursor:default}
-  /* the page you are on, so the row doubles as a contents list */
-  button.on,button.on:hover{background:#15616D;border-color:#15616D;color:#FEFAEC}
   #oops{padding:66px;color:#262626;font-size:16px;line-height:1.7}
   #oops a{color:#15616D}
 </style>
 </head>
 <body>
-<div id="wrap"><div id="stage"><div id="view"></div></div></div>
-<div id="bar">
+<div id="tabs">
   <button id="back" disabled>Back</button>
-  <span class="sep">|</span>
-  <span class="lbl">Pages</span>
-  <div id="pages"></div>
-  <span class="dim" id="hint">1920 &times; 1080</span>
+  <div id="strip"></div>
+  <span id="hint">1920 &times; 1080</span>
 </div>
+<div id="wrap"><div id="stage"><div id="view"></div></div></div>
 <script>
   var stage = document.getElementById('stage');
   var wrap = document.getElementById('wrap');
   var view = document.getElementById('view');
   var back = document.getElementById('back');
+  var strip = document.getElementById('strip');
   var root = view.attachShadow({mode: 'open'});
   var trail = [];   // not "history": window.history is read-only, and
                     // assigning over it makes every push throw
   var sheet = null;
 
-  // Every page, in journey order, so the bar is also the contents list and
-  // nobody has to walk the journey to reach the page they want.
+  // Every page, in journey order.
   var PAGES = [
     ['gar-course.html', 'Course page'],
     ['gar-finder.html', 'Find a project'],
@@ -172,13 +174,13 @@ admissions site, in teal and gold.">
     ['gar-project.html', 'Project'],
     ['gar-project-closed.html', 'Project, closed']
   ];
-  var row = document.getElementById('pages');
   PAGES.forEach(function (p) {
     var b = document.createElement('button');
+    b.className = 'tab';
     b.textContent = p[1];
     b.setAttribute('data-to', p[0]);
     b.addEventListener('click', function () { go(p[0]); });
-    row.appendChild(b);
+    strip.appendChild(b);
   });
 
   function fit() {
@@ -191,8 +193,13 @@ admissions site, in teal and gold.">
   fit();
 
   function mark(name) {
-    [].forEach.call(row.children, function (b) {
-      b.classList.toggle('on', b.getAttribute('data-to') === name);
+    [].forEach.call(strip.children, function (b) {
+      var on = b.getAttribute('data-to') === name;
+      b.classList.toggle('on', on);
+      // a tab reached by a link in the page may be scrolled out of sight
+      if (on && b.scrollIntoView) {
+        b.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      }
     });
     back.disabled = trail.length < 2;
   }
@@ -261,6 +268,7 @@ admissions site, in teal and gold.">
 </body>
 </html>
 """
+
 
 
 if __name__ == '__main__':
