@@ -454,12 +454,22 @@ def _split(heading, body, flag=''):
     """Live puts the section heading in columns 1-4 and the prose in 5-12,
     on the page ground with no panel around it. Measured at 1920: heading
     left 66 width 567, body left 677 width 1177."""
-    return ('<div class="g" style="margin-bottom:66px">'
+    return ('<div class="g">'
             '<div style="grid-column:1 / span 4">'
             + _h2(heading, flag) +
             '</div>'
             '<div style="grid-column:5 / span 8">' + body + '</div>'
             '</div>')
+
+
+def splits(*rows):
+    """Several splits stacked inside one section.
+
+    The gap lives on the stack rather than on each row, so the last row
+    cannot push space out of the section and double the distance to the
+    next one."""
+    return ('<div style="display:flex;flex-direction:column;gap:66px">'
+            + ''.join(rows) + '</div>')
 
 
 def tag_closed(text):
@@ -585,7 +595,8 @@ def _project_facts():
     return (
         '<div style="background:var(--border);border-radius:5px;'
         'padding:22px 33px;margin-top:44px;display:grid;'
-        'grid-template-columns:1fr 1fr;gap:22px 44px">'
+        'grid-template-columns:repeat(4,1fr);gap:44px;'
+        'align-items:start">'
         + cell('person', 'Supervisor(s)', sup)
         + cell('funding', 'Funding', esc(P['funding_status']))
         + cell('calendar', 'Application deadline', esc(P['deadline']))
@@ -646,16 +657,17 @@ def project_page():
 
     body = sec(
         'Rich text|numiko:rich-text',
+        splits(
         _split('Project description',
                _paras(P_DESC)
                + _h3('Skills required') + _ul(P_SKILLS_REQ)
                + _h3('Skills to be developed') + _ul(P_SKILLS_DEV))
-        + _split('Relevant background reading',
+        , _split('Relevant background reading',
                  _ul(P_READING, size=T['s']), ann_new())
-        + _split('Additional entry requirements',
+        , _split('Additional entry requirements',
                  _paras(P_ELIGIBILITY), ann_new())
-        + _split('How to apply',
-                 ''.join(_h3(h) + _paras(ps) for h, ps in P_APPLY)),
+        , _split('How to apply',
+                 ''.join(_h3(h) + _paras(ps) for h, ps in P_APPLY))),
         pad='%dpx 0' % PAD)
 
     # The page closed on a button in an empty white card, which gave the
