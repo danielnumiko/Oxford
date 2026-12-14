@@ -173,12 +173,15 @@ def crumb(parts):
     # The crumb is a strip of its own between the header and the hero, so
     # it sits flush under the header rather than inside the hero's top
     # padding: the negative top margin cancels that padding, and the side
-    # margins take its rule out to the band's full width. The rule above it
-    # is the header's own bottom keyline, so the crumb carries only one, on
-    # the underside.
+    # margins take its rule out to the band's full width. The bottom margin
+    # then puts that padding back underneath, because the band's own 66 is
+    # what live leaves between the crumb and the first thing in the hero.
+    # The rule above the crumb is the header's own bottom keyline, so the
+    # crumb carries only one, on the underside.
     return ('<nav style="font-size:%gpx;color:var(--themed-text);'
             'display:flex;flex-wrap:wrap;align-items:center;'
-            'margin:calc(var(--fl-xl) * -1) -%dpx 0;padding:11px %dpx;'
+            'margin:calc(var(--fl-xl) * -1) -%dpx var(--fl-xl);'
+            'padding:11px %dpx;'
             'border-bottom:1px solid var(--keyline)">%s</nav>'
             % (T['s'], GUTTER, GUTTER, ''.join(out)))
 
