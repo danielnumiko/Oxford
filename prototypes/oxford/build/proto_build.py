@@ -86,6 +86,7 @@ def build():
     for asset in ('img/oxford-logo.svg', 'logo-overlay.svg',
                   'img/387a8873-jpg-avif.jpg',
                   'img/biology-hero.webp',
+                  'img/lab-research.webp',
                   'fonts/TiemposHeadline-Light.otf'):
         shutil.copyfile(os.path.join(SRC, asset), os.path.join(OUT, asset))
 

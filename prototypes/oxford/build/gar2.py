@@ -341,6 +341,40 @@ PREFILTER = 'Biology'
 # -*- coding: utf-8 -*-
 # The two page builders. Appended to gar_head.py + the lifted content.
 
+def promo(image, heading, body, label, href, alt=''):
+    """The CTA promo: a photograph beside a teal panel.
+
+    It closes the course page and now the project page too, so it is one
+    component rather than two that drift. `body` is raw HTML because the
+    course copy carries links inside its paragraphs.
+
+    The panel carries .ond because only that half is dark, which is why
+    nothing inside it restates a colour: --heading, --body and the button
+    all resolve from that scope, the way they do in the hero.
+    """
+    return (
+        '<div style="display:grid;grid-template-columns:1fr 1fr;'
+        'border-radius:var(--radius-8);overflow:hidden">'
+        f'<img src="{image}" alt="{esc(alt)}" '
+        'style="display:block;width:100%;height:100%;min-height:510px;'
+        'object-fit:cover">'
+        '<div class="ond" style="background:var(--primary);'
+        'padding:var(--fl-2xl) var(--sp-72);display:flex;'
+        'flex-direction:column;justify-content:center">'
+        + f'<h2 style="font-size:{T["h"]}px;color:var(--heading);'
+          f'margin:0 0 var(--sp-28)">{esc(heading)}</h2>'
+        + body
+        + f'<a class="btn" href="{href}" style="align-self:flex-start">'
+          f'{esc(label)}<span>' + icon('arrow-right', 18) + '</span></a>'
+        + '</div></div>')
+
+
+def promo_para(html, last=False):
+    """A paragraph inside the promo panel, at the panel's own measure."""
+    return (f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
+            'margin:0 0 %s">%s</p>' % ('33px' if last else '22px', html))
+
+
 def panel(inner, pad=GUTTER, extra=''):
     return ('<div style="background:#fff;border-radius:%dpx;padding:%dpx;%s">%s</div>'
             % (RAD_CARD, pad, extra, inner))
@@ -624,14 +658,20 @@ def project_page():
                  ''.join(_h3(h) + _paras(ps) for h, ps in P_APPLY)),
         pad='%dpx 0' % PAD)
 
+    # The page closed on a button in an empty white card, which gave the
+    # journey nowhere to land. It now ends on the same promo the course page
+    # ends on. Every word is already on this page: the heading is the agreed
+    # button label, the two paragraphs are stage one of How to apply, and the
+    # link is that stage's own heading without its number.
+    stage1_title, stage1_paras = P_APPLY[0]
     cta = sec(
-        'CTA|numiko:cta',
-        panel('<div style="display:flex;align-items:center;gap:27px;'
-              'flex-wrap:wrap">'
-              '<a class="btn" href="#">Apply for this project<span>'
-              + icon('arrow-right', 18) + '</span></a>'
-              + '</div>'),
-        pad='0 0 33px')
+        'Apply CTA|numiko:cta',
+        promo('img/lab-research.webp', 'Apply for this project',
+              ''.join(promo_para(esc(t), last=(i == len(stage1_paras) - 1))
+                      for i, t in enumerate(stage1_paras)),
+              stage1_title.split(': ', 1)[1], '#',
+              alt='A researcher at the bench'),
+        pad='0 0 %dpx' % PAD)
 
     # The brief appends a standard legal disclaimer to every description.
     # GAR have not supplied the wording, so there is nothing to draw: an
@@ -1273,37 +1313,25 @@ def course_page():
     # all resolve from that scope, the way they do in the hero.
     projects = sec(
         'Research projects CTA|numiko:cta',
-        '<div style="display:grid;grid-template-columns:1fr 1fr;'
-        'border-radius:var(--radius-8);overflow:hidden">'
-        '<img src="img/387a8873-jpg-avif.jpg" alt="" '
-        'style="display:block;width:100%;height:100%;min-height:510px;'
-        'object-fit:cover">'
-        '<div class="ond" style="background:var(--primary);'
-        'padding:var(--fl-2xl) var(--sp-72);display:flex;'
-        'flex-direction:column;justify-content:center">'
-        + f'<h2 style="font-size:{T["h"]}px;color:var(--heading);'
-          'margin:0 0 var(--sp-28)">Find a research project</h2>'
         # Live copy from the course page, supplied verbatim. The links go
         # to the Department of Biology, which is where live sends them.
-        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
-          'margin:0 0 22px">You will have the opportunity to undertake '
-          'research within the specialised themes of this course.</p>'
-        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
-          'margin:0 0 33px">Before you apply, you will need to identify the '
-          'area of research that interests you and named '
-          '<a class="u" href="https://www.biology.ox.ac.uk/people">potential '
-          'supervisor(s)</a> within the Department of Biology. Information on '
-          '<a class="u" href="https://www.biology.ox.ac.uk/people">academic '
-          'and research staff</a> and '
-          '<a class="u" href="https://www.biology.ox.ac.uk/research">'
-          'departmental research</a> can be found on the department\u2019s '
-          'website.</p>' 
-        + '<a class="btn" href="gar-finder.dc.html" '
-          'style="align-self:flex-start">'
-          'View research projects for this course<span>'
-        + icon('arrow-right', 18) + '</span></a>'
-        '</div></div>',
-        )
+        promo('img/387a8873-jpg-avif.jpg', 'Find a research project',
+              promo_para('You will have the opportunity to undertake '
+                         'research within the specialised themes of this '
+                         'course.')
+              + promo_para(
+                  'Before you apply, you will need to identify the area of '
+                  'research that interests you and named '
+                  '<a class="u" href="https://www.biology.ox.ac.uk/people">'
+                  'potential supervisor(s)</a> within the Department of '
+                  'Biology. Information on '
+                  '<a class="u" href="https://www.biology.ox.ac.uk/people">'
+                  'academic and research staff</a> and '
+                  '<a class="u" href="https://www.biology.ox.ac.uk/research">'
+                  'departmental research</a> can be found on the '
+                  'department\u2019s website.', last=True),
+              'View research projects for this course',
+              'gar-finder.dc.html'))
 
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
