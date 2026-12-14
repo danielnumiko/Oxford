@@ -572,23 +572,34 @@ def project_hero(closed=False):
     else:
         action = ('<a class="btn" href="#">Apply for this project<span>'
                   + icon('arrow-right', 18) + '</span></a>')
+    # Two columns on live's own 12-column grid: what the project IS on the
+    # left, in columns 1-5, and what it RUNS ON on the right, in 7-12. The
+    # facts stop being a slab under the summary and become the other half of
+    # a spread, which costs the hero no height at all because the left side
+    # was always going to be that tall. Narrower, so the box runs two
+    # columns rather than three.
+    left = (f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
+            f'margin:0">{esc(P["title"])}</h1>'
+            + f'<p style="font-size:{T["m"]}px;line-height:1.6;'
+              f'color:var(--body);margin:33px 0 0">{esc(P["summary"])}</p>'
+            + '<div style="display:flex;align-items:center;gap:27px;'
+              'flex-wrap:wrap;margin-top:44px">' + action + ann_new()
+            + '</div>')
     return sec(
         'Hero: title + summary|numiko:breadcrumb + numiko:hero',
         crumb(['Home', 'Admissions', 'Graduate', 'Courses',
                ('Research projects', 'gar-finder.dc.html'),
                P['title']])
-        + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
-          f'max-width:{MEASURE}px;margin:40px 0 0">{esc(P["title"])}</h1>'
-        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
-          f'max-width:{MEASURE}px;margin:44px 0 0">{esc(P["summary"])}</p>'
-        + _project_facts(closed)
-        + '<div style="display:flex;align-items:center;gap:27px;flex-wrap:wrap;'
-          'margin-top:40px">' + action + ann_new() + '</div>',
+        + '<div class="g" style="align-items:start">'
+          '<div style="grid-column:1 / span 5">' + left + '</div>'
+          '<div style="grid-column:7 / span 6">'
+        + _project_facts(closed, columns=2, flush=True)
+        + '</div></div>',
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
 
 
-def _project_facts(closed=False):
+def _project_facts(closed=False, columns=3, flush=False):
     """Every structured field of the project, in the smallest honest box.
 
     Grouping the fields under headings made the box taller, not calmer: a
@@ -619,9 +630,10 @@ def _project_facts(closed=False):
            f'{esc(P["ref"])}</span>')
     return (
         '<div style="background:var(--border);border-radius:5px;'
-        'padding:22px 33px;margin-top:44px;display:grid;'
-        'grid-template-columns:repeat(3,1fr);gap:16.5px 44px;'
-        'align-items:start">'
+        'padding:22px 33px;%s;display:grid;'
+        'grid-template-columns:repeat(%d,1fr);gap:16.5px 44px;'
+        'align-items:start">' % ('margin:0' if flush else 'margin-top:44px',
+                                 columns)
         # single-line fields first, so the grid stays on a steady step
         + cell('info', 'Status',
                'Closed' if closed else 'Accepting applications')
