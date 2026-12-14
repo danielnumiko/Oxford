@@ -464,10 +464,17 @@ def _course_links(titles):
 
 
 def _courses():
-    """The project has one connected course. The brief asks the design to
-    carry several long ones, so the same treatment is shown with three real
-    course titles underneath, marked as a check rather than as fact."""
-    return _course_links([P['course']])
+    """The courses this project is offered through.
+
+    The brief asks the design to carry several, and several long ones, so
+    the field shows three real Oxford course titles rather than the single
+    one this particular project happens to have. They stack, one per line,
+    which is the same treatment every other field gets: a label with its
+    value underneath. Nothing special is done for the plural case, which is
+    the point - a project with one course and a project with three look
+    like the same field.
+    """
+    return _course_links(P['courses_demo'])
 
 
 def _split(heading, body, flag=''):
@@ -555,18 +562,16 @@ def project_hero(closed=False):
     """The hero in one of its two states. A project that has closed keeps the
     page and loses the action: the chip reads Closed and the button is
     disabled rather than removed, so the deadline is still legible."""
+    # The button is the action and nothing else. The status chips that used
+    # to sit above the card and the date that used to sit beside this button
+    # are both fields in the card now, so repeating either here would put a
+    # reader back to looking in two places.
     if closed:
-        status = tag_closed('Closed')
         action = ('<span class="btn dis" aria-disabled="true">Applications '
-                  'closed<span>' + icon('arrow-right', 18) + '</span></span>'
-                  + f'<span style="font-size:{T["s"]}px;line-height:1.4;'
-                    f'color:var(--body)">Closed {esc(P["deadline"])}</span>')
+                  'closed<span>' + icon('arrow-right', 18) + '</span></span>')
     else:
-        status = tag('Accepting applications')
         action = ('<a class="btn" href="#">Apply for this project<span>'
-                  + icon('arrow-right', 18) + '</span></a>'
-                  + f'<span style="font-size:{T["s"]}px;line-height:1.4;'
-                    f'color:var(--body)">Closes {esc(P["deadline"])}</span>')
+                  + icon('arrow-right', 18) + '</span></a>')
     return sec(
         'Hero: title + summary|numiko:breadcrumb + numiko:hero',
         crumb(['Home', 'Admissions', 'Graduate', 'Courses',
@@ -576,19 +581,14 @@ def project_hero(closed=False):
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(P["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
           f'max-width:{MEASURE}px;margin:44px 0 0">{esc(P["summary"])}</p>'
-        + '<div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:40px">'
-        + status
-        + tag_outline(P['funding_status'])
-        + tag_outline_link(P['collection'], 'gar-collection.dc.html')
-        + '</div>'
-        + _project_facts()
+        + _project_facts(closed)
         + '<div style="display:flex;align-items:center;gap:27px;flex-wrap:wrap;'
           'margin-top:40px">' + action + ann_new() + '</div>',
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
 
 
-def _project_facts():
+def _project_facts(closed=False):
     """Every structured field of the project, one card, one treatment.
 
     Two registers in here read as two different kinds of thing and invited
@@ -618,26 +618,31 @@ def _project_facts():
             '</div></div>')
     sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
            f'{esc(P["sup_ox"])}</span>')
+    collection = (f'<a href="gar-collection.dc.html" class="u" '
+                  f'style="color:inherit">{esc(P["collection"])}</a>')
     ref = (f'<span style="font-variant-numeric:tabular-nums">'
            f'{esc(P["ref"])}</span>')
-    # Three things are deliberately NOT in here, because the hero already
-    # says them within a few hundred pixels: the funding status and the
-    # project collection are both chips above (the collection chip now
-    # carries the link the field used to), and the application deadline
-    # sits beside the Apply button below, which is where a deadline
-    # belongs. The year of entry goes back to being its own field now that
-    # it is not riding along with the deadline.
+    # Everything structured lives in here, status and deadline included.
+    # They were chips floating above the card and a date sitting beside the
+    # Apply button, which meant a reader had three places to look for facts
+    # of the same kind. One box, one treatment, nothing said twice.
     #
-    # Ordered by what somebody deciding whether to apply reaches for first,
-    # and ending on a long label so the short last row does not read as a
-    # field left over.
+    # Ordered by what somebody deciding whether to apply reaches for first:
+    # whether they can apply at all, by when, for which year, on what money
+    # and through whom; then who supervises it and how it runs; then the
+    # administrative detail nobody decides on.
     return (
         '<div style="background:var(--border);border-radius:5px;'
         'padding:22px 33px;margin-top:44px;display:grid;'
         'grid-template-columns:repeat(3,1fr);gap:33px 44px;'
         'align-items:start">'
-        + cell('person', 'Supervisor(s)', sup)
+        + cell('info', 'Status',
+               'Closed' if closed else 'Accepting applications')
+        + cell('calendar', 'Application deadline', esc(P['deadline']))
         + cell('time', 'Year of entry', esc(P['entry']))
+        + cell('funding', 'Funding status', esc(P['funding_status']))
+        + cell('collection', 'Project collection', collection)
+        + cell('person', 'Supervisor(s)', sup)
         + cell('hourglass', 'Mode of study and expected length',
                esc(P['mode']))
         + cell('people', 'Places available', esc(P['places']))
