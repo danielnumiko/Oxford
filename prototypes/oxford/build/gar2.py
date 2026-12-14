@@ -144,6 +144,18 @@ def tag_outline(text):
             % esc(text))
 
 
+def tag_outline_link(text, href):
+    """An outline chip that goes somewhere.
+
+    The project collection was named twice in the hero, once as a chip and
+    once as a field, and only the field was a link. Putting the link on the
+    chip lets the field go without losing the route to the collection page.
+    """
+    return ('<a class="tag" href="%s" style="background:transparent;'
+            'color:var(--themed-text);border:1px solid var(--themed-text);'
+            'text-decoration:none">%s</a>' % (href, esc(text)))
+
+
 def ann_new(label='New'):
     """Annotations are off: these boards show only what the front end shows.
     The call sites stay in place so the marked-up version can be rebuilt by
@@ -567,7 +579,7 @@ def project_hero(closed=False):
         + '<div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:40px">'
         + status
         + tag_outline(P['funding_status'])
-        + tag_outline(P['collection'])
+        + tag_outline_link(P['collection'], 'gar-collection.dc.html')
         + '</div>'
         + _project_facts()
         + '<div style="display:flex;align-items:center;gap:27px;flex-wrap:wrap;'
@@ -606,10 +618,16 @@ def _project_facts():
             '</div></div>')
     sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
            f'{esc(P["sup_ox"])}</span>')
-    collection = (f'<a href="gar-collection.dc.html" class="u" '
-                  f'style="color:inherit">{esc(P["collection"])}</a>')
     ref = (f'<span style="font-variant-numeric:tabular-nums">'
            f'{esc(P["ref"])}</span>')
+    # Three things are deliberately NOT in here, because the hero already
+    # says them within a few hundred pixels: the funding status and the
+    # project collection are both chips above (the collection chip now
+    # carries the link the field used to), and the application deadline
+    # sits beside the Apply button below, which is where a deadline
+    # belongs. The year of entry goes back to being its own field now that
+    # it is not riding along with the deadline.
+    #
     # Ordered by what somebody deciding whether to apply reaches for first,
     # and ending on a long label so the short last row does not read as a
     # field left over.
@@ -619,20 +637,11 @@ def _project_facts():
         'grid-template-columns:repeat(3,1fr);gap:33px 44px;'
         'align-items:start">'
         + cell('person', 'Supervisor(s)', sup)
-        + cell('funding', 'Funding', esc(P['funding_status']))
-        # The deadline and the year of entry were two fields saying one
-        # thing: when you apply, and what you would start. Live's own course
-        # page already writes them as one line, "Upcoming application
-        # deadline for 2027-28 entry", so this follows live rather than
-        # inventing a merge. Nine fields fill three columns exactly.
-        + cell('calendar',
-               'Application deadline for %s entry' % P['entry'],
-               esc(P['deadline']))
+        + cell('time', 'Year of entry', esc(P['entry']))
         + cell('hourglass', 'Mode of study and expected length',
                esc(P['mode']))
         + cell('people', 'Places available', esc(P['places']))
         + cell('tag', 'Subject area', esc(P['subject']))
-        + cell('collection', 'Project collection', collection)
         + cell('hash', 'Reference ID', ref)
         + cell('book', 'Course offering this project', _courses())
         + '</div>')
