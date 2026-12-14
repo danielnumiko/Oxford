@@ -178,9 +178,9 @@ def crumb(parts):
     # the underside.
     return ('<nav style="font-size:%gpx;color:var(--themed-text);'
             'display:flex;flex-wrap:wrap;align-items:center;'
-            'margin:-%dpx -%dpx 0;padding:16px %dpx;'
+            'margin:calc(var(--fl-xl) * -1) -%dpx 0;padding:11px %dpx;'
             'border-bottom:1px solid var(--keyline)">%s</nav>'
-            % (T['s'], PAD, GUTTER, GUTTER, ''.join(out)))
+            % (T['s'], GUTTER, GUTTER, ''.join(out)))
 
 
 def measure(inner, w=MEASURE):
@@ -508,7 +508,7 @@ def project_hero(closed=False):
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(P["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
-          f'max-width:{MEASURE}px;margin:27px 0 0">{esc(P["summary"])}</p>'
+          f'max-width:{MEASURE}px;margin:44px 0 0">{esc(P["summary"])}</p>'
         + '<div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:40px">'
         + status
         + tag_outline(P['funding_status'])
@@ -566,7 +566,7 @@ def project_page():
                 f'font-size:{T["s"]}px;font-weight:500;'
                 'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0',
+                ground='var(--primary)', pad='%dpx 0' % 33,
                 extra='border-top:1px solid var(--keyline);')
 
     # label, value, flag, open-by-default.
@@ -974,7 +974,7 @@ def collection_page():
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(COLL["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
-          f'max-width:{MEASURE}px;margin:27px 0 0">{esc(COLL["summary"])}</p>',
+          f'max-width:{MEASURE}px;margin:44px 0 0">{esc(COLL["summary"])}</p>',
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD))
 
@@ -983,7 +983,7 @@ def collection_page():
                 f'font-size:{T["s"]}px;font-weight:500;'
                 'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0',
+                ground='var(--primary)', pad='%dpx 0' % 33,
                 extra='border-top:1px solid var(--keyline);')
 
     about = sec('Rich text|numiko:rich-text',
@@ -1190,7 +1190,7 @@ def _mode_card(name, length):
     """
     def row(name_, label, value):
         return (
-            '<div style="display:flex;gap:16.5px;margin-top:22px">'
+            '<div style="display:flex;gap:16.5px">'
             + icon(name_, 22, 'var(--accent)', 'flex:none')
             + '<div>'
             f'<span style="display:block;font-size:{T["xs"]}px;'
@@ -1199,7 +1199,8 @@ def _mode_card(name, length):
             f'color:var(--heading)">{esc(value)}</span>'
             '</div></div>')
     return (
-        '<div style="background:var(--border);border-radius:5px;'
+        '<div style="display:flex;flex-direction:column;gap:22px;'
+        'background:var(--border);border-radius:5px;'
         'padding:22px 33px">'
         '<div style="display:flex;align-items:center;'
         'justify-content:space-between;gap:22px">'
@@ -1209,7 +1210,7 @@ def _mode_card(name, length):
         + tag_status('Open') + '</div>'
         # the deadline and the apply button share a row on live
         '<div style="display:flex;align-items:center;'
-        'justify-content:space-between;gap:22px;margin-top:22px">'
+        'justify-content:space-between;gap:22px">'
         '<div>'
         f'<p style="margin:0;font-size:{T["s"]}px;'
         f'color:var(--themed-text)">{esc(C["deadline_label"])}</p>'
@@ -1220,9 +1221,8 @@ def _mode_card(name, length):
         '</div>'
         '<a class="btn" href="#" style="flex:none">Apply</a>'
         '</div>'
-        # 1px of --body at 30%, as measured
         '<hr style="border:0;border-top:1px solid var(--keyline);'
-        'margin:22px 0 0">'
+        'margin:0">'
         + row('time', 'Expected length', length)
         + row('calendar', 'Expected start date', C['start'])
         + row('language', 'English language level', C['english'])
@@ -1240,21 +1240,24 @@ def course_page():
         # Live's eyebrow is not a pill of its own: it is the same chip the
         # mode cards use for Open and Closed, outlined in gold at a 5px
         # radius. One component, three jobs.
-        + '<div style="margin-top:40px">'
-        + tag_status(C['eyebrow']) + '</div>'
+        # The band's own 66 is the space above the chip; live adds none.
+        + '<div>' + tag_status(C['eyebrow']) + '</div>'
+        # live gives the h1 44 above and below (my-fl-lg)
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
-          f'margin:11px 0 0">{esc(C["title"])}</h1>'
+          f'margin:44px 0 0">{esc(C["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.6;'
           f'color:var(--themed-text);'
-          f'max-width:{MEASURE}px;margin:27px 0 0">{esc(C["summary"])}</p>'
+          f'max-width:{MEASURE}px;margin:44px 0 0">{esc(C["summary"])}</p>'
+        # measured on live: 878-wide cards with 33 between them, sitting 77
+        # below the summary
         + '<div style="display:grid;grid-template-columns:repeat(2,1fr);'
-          'gap:32px;margin-top:44px">'
+          'gap:33px;margin-top:77px">'
         + ''.join(_mode_card(n, l) for n, l in MODES)
         + '</div>'
         # live's order below the cards: deadlines, then the photograph
         + _deadline_box(),
-        ground='var(--primary)', dark=True,
-        pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
+        # live's hero band is padding:66px 0, the same top and bottom
+        ground='var(--primary)', dark=True, pad='%dpx 0' % PAD)
 
     # The one change section 4 asks for, built as the site's own CTA promo
     # rather than a button on its own: the same two-column block, radius and
@@ -1304,7 +1307,7 @@ def course_page():
                 f'font-size:{T["s"]}px;font-weight:500;'
                 'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0',
+                ground='var(--primary)', pad='%dpx 0' % 33,
                 extra='border-top:1px solid var(--keyline);')
 
     about = sec(
@@ -1331,7 +1334,7 @@ def project_closed():
                 f'font-size:{T["s"]}px;font-weight:500;'
                 'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0',
+                ground='var(--primary)', pad='%dpx 0' % 33,
                 extra='border-top:1px solid var(--keyline);')
     return ('<div data-theme="graduate">'
             + chrome.header() + project_hero(closed=True) + strip + '</div>')

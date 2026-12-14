@@ -104,6 +104,12 @@ def main():
     print('journey:')
     load('journey', os.path.join(HERE, 'journey_check.py')).check()
 
+    # Spacing is the one thing the colour and type checks never saw: a
+    # number typed by hand sits on the page looking plausible and quietly
+    # misses live's step. This reports anything off it.
+    print('spacing:')
+    load('space', os.path.join(HERE, 'space_audit.py')).main()
+
 
 if __name__ == '__main__':
     main()

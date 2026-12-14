@@ -43,7 +43,12 @@ FOCUS = '#000'
 
 # the type ladder, measured off the live pages: 1.25 from 17.6 up
 T = dict(xs=14.08, s=17.6, m=22, l=27.5, xl=34.38, xxl=42.97, h=53.71, hh=67.14)
-PAD, PAD_BIG = 60, 93      # the site's two section rhythms
+# Live's section rhythm is --fl-xl and --fl-2xl exactly. These were 60 and
+# 93, which snap_spacing rounded to 66 and 88 on the way out: the rendered
+# pages were already right, but anything computed from the constants (the
+# crumb's negative margin, which has to cancel the hero's top padding) was
+# working from the wrong number.
+PAD, PAD_BIG = 66, 88      # the site's two section rhythms
 GUTTER, COLGAP = 66, 44    # page padding (--fl-sm-xl), 12-col gap (--fl-lg)
 RHYTHM = 66                # section padding top and bottom (--fl-xl), uniform on live
 
