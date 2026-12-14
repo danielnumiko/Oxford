@@ -457,9 +457,9 @@ def _course_links(titles):
     """One link per connected course, each on its own line so a long title
     wraps on itself rather than against the next one."""
     return ''.join(
-        '<span style="display:block;margin-top:%dpx">'
+        '<span style="display:block;margin-top:%gpx">'
         '<a href="gar-course.dc.html" class="u">%s</a></span>'
-        % (0 if i == 0 else 14, esc(t))
+        % (0 if i == 0 else 5.5, esc(t))
         for i, t in enumerate(titles))
 
 
@@ -589,45 +589,28 @@ def project_hero(closed=False):
 
 
 def _project_facts(closed=False):
-    """Every structured field of the project, in one card, under one heading.
+    """Every structured field of the project, in the smallest honest box.
 
-    Eleven fields drawn at one level read as a wall whatever the column
-    count: there is no entry point and no reason for the eye to stop
-    anywhere. The fix is not fewer fields or narrower columns, it is
-    chunking - three named groups of three, two and six, so a reader scans
-    three things and then reads the one they want.
+    Grouping the fields under headings made the box taller, not calmer: a
+    card heading, three group headings and two rules cost about 200px of
+    height to organise eleven items that were never hard to find. All of
+    that is gone. What is left is the information itself, on the tightest
+    grid it can sit on without crowding: three columns, 18px icons, the
+    label and its value stacked, 16.5 between rows.
 
-    The card is called Key facts because that is what live calls this exact
-    content: its own project page carries an h2 Key facts over the same
-    material. The group names are composed rather than lifted - live has no
-    counterpart, because live has no grouping.
-
-    Within a group nothing changes: gold icon, label, value underneath,
-    three columns. Same treatment for all of them.
+    The multi-line fields are ordered last, so the tall row is the bottom
+    one rather than a step in the middle.
     """
     def cell(ic, label, value):
         return (
-            '<div style="display:flex;gap:16.5px">'
-            + icon(ic, 22, 'var(--accent)', 'flex:none;margin-top:2px')
+            '<div style="display:flex;gap:11px">'
+            + icon(ic, 18, 'var(--accent)', 'flex:none;margin-top:2px')
             + '<div>'
-            f'<span style="display:block;font-size:{T["xs"]}px;'
+            f'<span style="display:block;font-size:{T["xs"]}px;line-height:1.2;'
             f'color:var(--body)">{esc(label)}</span>'
-            f'<span style="display:block;margin-top:2px;font-size:{T["s"]}px;'
+            f'<span style="display:block;font-size:{T["s"]}px;line-height:1.3;'
             f'color:var(--heading)">{value}</span>'
             '</div></div>')
-
-    def group(name, cells, first=False):
-        """A named run of fields, ruled off from the one above it."""
-        return (
-            '<div style="%s">' % ('' if first else
-                'margin-top:33px;padding-top:33px;'
-                'border-top:1px solid var(--keyline);')
-            + f'<h3 style="margin:0 0 22px;font-size:{T["s"]}px;'
-              f'font-weight:500;color:var(--accent)">{esc(name)}</h3>'
-            + '<div style="display:grid;grid-template-columns:repeat(3,1fr);'
-              'gap:22px 44px;align-items:start">'
-            + ''.join(cells) + '</div></div>')
-
     sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
            f'{esc(P["sup_ox"])}</span>')
     collection = (f'<a href="gar-collection.dc.html" class="u" '
@@ -636,31 +619,24 @@ def _project_facts(closed=False):
            f'{esc(P["ref"])}</span>')
     return (
         '<div style="background:var(--border);border-radius:5px;'
-        'padding:33px;margin-top:44px">'
-        + f'<h2 style="margin:0 0 33px;font-size:{T["l"]}px;'
-          f'color:var(--heading)">Key facts</h2>'
-        # whether they can apply at all, and by when
-        + group('Applying', [
-            cell('info', 'Status',
-                 'Closed' if closed else 'Accepting applications'),
-            cell('calendar', 'Application deadline', esc(P['deadline'])),
-            cell('time', 'Year of entry', esc(P['entry'])),
-          ], first=True)
-        # on what money, and through whom
-        + group('Funding', [
-            cell('funding', 'Funding status', esc(P['funding_status'])),
-            cell('collection', 'Project collection', collection),
-          ])
-        # what the project is and how it runs
-        + group('The project', [
-            cell('book', 'Course offering this project', _courses()),
-            cell('person', 'Supervisor(s)', sup),
-            cell('hourglass', 'Mode of study and expected length',
-                 esc(P['mode'])),
-            cell('people', 'Places available', esc(P['places'])),
-            cell('tag', 'Subject area', esc(P['subject'])),
-            cell('hash', 'Reference ID', ref),
-          ])
+        'padding:22px 33px;margin-top:44px;display:grid;'
+        'grid-template-columns:repeat(3,1fr);gap:16.5px 44px;'
+        'align-items:start">'
+        # single-line fields first, so the grid stays on a steady step
+        + cell('info', 'Status',
+               'Closed' if closed else 'Accepting applications')
+        + cell('calendar', 'Application deadline', esc(P['deadline']))
+        + cell('time', 'Year of entry', esc(P['entry']))
+        + cell('funding', 'Funding status', esc(P['funding_status']))
+        + cell('collection', 'Project collection', collection)
+        + cell('hourglass', 'Mode of study and expected length',
+               esc(P['mode']))
+        + cell('people', 'Places available', esc(P['places']))
+        + cell('tag', 'Subject area', esc(P['subject']))
+        + cell('hash', 'Reference ID', ref)
+        # and the two that run to several lines, together, at the bottom
+        + cell('person', 'Supervisor(s)', sup)
+        + cell('book', 'Course offering this project', _courses())
         + '</div>')
 
 
