@@ -84,6 +84,30 @@ def sec(block, inner, ground=None, dark=False, pad='%dpx 0' % PAD, crest=False):
             % (cls, esc(block), pos, bg, pad, mark, inner))
 
 
+def grey_region(inner):
+    """Everything below the hero on one grey ground with the crest behind it.
+
+    Live runs its course page this way: below the hero nothing paints a band
+    at all, so the page grey shows through (#F2F0F0, our --off-white-100),
+    with the crest fixed to the viewport at a third from the left, 1280 wide,
+    pulled up 5%, at 33% on overlay and behind everything. The blocks then
+    sit on top of it.
+
+    A board is one long static page with no viewport to fix to, so the crest
+    is absolute and this region is what it spans. It replaces the per-section
+    crest, which clipped the mark to one block and left the promo below it
+    sitting on its own ground rather than on the page.
+    """
+    return ('<div style="position:relative;overflow:hidden;'
+            'background:' + GREY_GROUND + ';">'
+            '<div style="position:absolute;left:33.333%;top:-5%;width:1280px;'
+            'mix-blend-mode:overlay;opacity:.33;z-index:0;pointer-events:none">'
+            '<img src="logo-overlay.svg" alt="" style="display:block;'
+            'width:100%;height:auto;mix-blend-mode:plus-lighter"></div>'
+            '<div style="position:relative;z-index:1">' + inner + '</div>'
+            '</div>')
+
+
 def tag(text):
     """The site's own tag component: white on light grounds, #10808E on teal."""
     return '<span class="tag">%s</span>' % esc(text)
@@ -529,7 +553,7 @@ def project_page():
                  _paras(P_ELIGIBILITY), ann_new())
         + _split('How to apply',
                  ''.join(_h3(h) + _paras(ps) for h, ps in P_APPLY)),
-        pad='%dpx 0' % PAD, crest=True)
+        pad='%dpx 0' % PAD)
 
     cta = sec(
         'CTA|numiko:cta',
@@ -545,7 +569,9 @@ def project_page():
     # invented disclaimer would be worse than an absent one.
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + strip + keyfacts + body + cta + chrome.footer() + '</div>')
+            + chrome.header() + hero + strip
+            + grey_region(keyfacts + body + cta)
+            + chrome.footer() + '</div>')
 
 
 # ============================== board 2: the project finder ============
@@ -666,7 +692,7 @@ def finder_page():
         f'<span style="font-size:{T["m"]}px;font-weight:500;'
         'color:var(--heading)">1 - 5 of 47 Results</span>'
         + ann_unresolved('Unresolved: does this default to projects still open?')
-        + '</div>', ground=GREY_GROUND, pad='48px 0 33px')
+        + '</div>', pad='48px 0 33px')
 
     closed_seen = [False]
     def row(it):
@@ -676,7 +702,7 @@ def finder_page():
         return _result(it, flag)
     results = sec('Result list|numiko:project-result',
                   ''.join(row(it) for it in LISTING),
-                  ground=GREY_GROUND, pad='0 0 22px')
+                  pad='0 0 22px')
 
     pager = sec(
         'Pagination|numiko:pager',
@@ -692,10 +718,12 @@ def finder_page():
             for n in ('1', '2', '3', '4', '5'))
         + '<span style="display:inline-flex;align-items:center;gap:10px">'
           'Next page' + icon('chevron-right', 18) + '</span></div>',
-        ground=GREY_GROUND, pad='0 0 %dpx' % PAD)
+        pad='0 0 %dpx' % PAD)
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + filters + count + results + pager + chrome.footer() + '</div>')
+            + chrome.header() + hero + filters
+            + grey_region(count + results + pager)
+            + chrome.footer() + '</div>')
 
 
 # ============================== board 3: the project collection page ===
@@ -862,7 +890,7 @@ def collection_page():
 
     about = sec('Rich text|numiko:rich-text',
                 _split('About', _paras(COLL_ABOUT)),
-                pad='%dpx 0' % PAD, crest=True)
+                pad='%dpx 0' % PAD)
 
     items = [_acc_item(course,
                        ''.join(_proj_row(t, s) for t, s in projects),
@@ -880,7 +908,9 @@ def collection_page():
         pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + strip + about + slice_ + chrome.footer() + '</div>')
+            + chrome.header() + hero + strip
+            + grey_region(about + slice_)
+            + chrome.footer() + '</div>')
 
 
 # ============================== board 5: the course page ===============
@@ -1131,7 +1161,7 @@ def course_page():
           'View research projects for this course<span>'
         + icon('arrow-right', 18) + '</span></a>'
         '</div></div>',
-        ground='var(--off-white-100)')
+        )
 
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
@@ -1146,10 +1176,11 @@ def course_page():
                ''.join(f'<p style="margin:0 0 27px;font-size:{T["s"]}px;'
                        f'line-height:1.7;color:var(--body)">{p}</p>'
                        for p in ABOUT)),
-        crest=True, pad='%dpx 0' % PAD)
+        pad='%dpx 0' % PAD)
 
     return ('<div data-theme="graduate">'
-            + chrome.header() + hero + strip + about + projects
+            + chrome.header() + hero + strip
+            + grey_region(about + projects)
             + chrome.footer() + '</div>')
 
 
