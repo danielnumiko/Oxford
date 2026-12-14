@@ -67,7 +67,8 @@ def icon(name, size=20, colour='currentColor', style=''):
             % (size, size, style, p))
 
 
-def sec(block, inner, ground=None, dark=False, pad='%dpx 0' % PAD, crest=False):
+def sec(block, inner, ground=None, dark=False, pad='%dpx 0' % PAD,
+        crest=False, extra=''):
     """A page section carrying its component annotation, the way every other
     board on this canvas does.
 
@@ -84,8 +85,8 @@ def sec(block, inner, ground=None, dark=False, pad='%dpx 0' % PAD, crest=False):
     pos = 'position:relative;overflow:hidden;' if crest else ''
     inner = ('<div class="c" style="position:relative;z-index:1">%s</div>' % inner
              if crest else '<div class="c">%s</div>' % inner)
-    return ('<section%s data-block="%s" style="%s%spadding:%s">%s%s</section>'
-            % (cls, esc(block), pos, bg, pad, mark, inner))
+    return ('<section%s data-block="%s" style="%s%s%spadding:%s">%s%s</section>'
+            % (cls, esc(block), pos, bg, extra, pad, mark, inner))
 
 
 def grey_region(inner):
@@ -149,14 +150,21 @@ def crumb(parts):
         last = i == len(parts) - 1
         body = esc(label)
         if dest:
-            body = '<a href="%s" class="u ond" style="color:inherit">%s</a>' % (
-                dest, body)
+            body = ('<a href="%s" class="u ond" style="color:inherit">'
+                    '%s</a>' % (dest, body))
         out.append('<span style="%s">%s</span>'
-                   % ('opacity:.85' if not last else 'opacity:1', body))
+                   % ('opacity:.85;font-weight:500' if not last
+                      else 'opacity:1', body))
     # 17.6, which is what the current-state boards set a breadcrumb at.
-    return ('<nav style="font-size:%gpx;line-height:1.4;color:var(--themed-text);'
-            'display:flex;flex-wrap:wrap;align-items:center">%s</nav>'
-            % (T['s'], ''.join(out)))
+    # Live rules the crumb off from the header above and the hero below,
+    # edge to edge rather than inside the container, so the negative margin
+    # takes the rule back out to the band's own width.
+    return ('<nav style="font-size:%gpx;color:var(--themed-text);'
+            'display:flex;flex-wrap:wrap;align-items:center;'
+            'margin:0 -%dpx;padding:16px %dpx;'
+            'border-top:1px solid var(--keyline);'
+            'border-bottom:1px solid var(--keyline)">%s</nav>'
+            % (T['s'], GUTTER, GUTTER, ''.join(out)))
 
 
 def measure(inner, w=MEASURE):
@@ -340,7 +348,7 @@ def _fact(label, value, flags=''):
         'padding:26px 0;border-top:1px solid var(--border)">'
         f'<dt style="font-size:{T["s"]}px;line-height:1.4;font-weight:500;'
         f'color:var(--accent)">{esc(label)}</dt>'
-        f'<dd style="margin:0;font-size:{T["m"]}px;line-height:1.5;'
+        f'<dd style="margin:0;font-size:{T["m"]}px;line-height:1.6;'
         f'color:var(--body)">{value}{flags}</dd></div>')
 
 
@@ -483,7 +491,7 @@ def project_hero(closed=False):
                P['title']])
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(P["title"])}</h1>'
-        + f'<p style="font-size:{T["m"]}px;line-height:1.5;color:var(--body);'
+        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
           f'max-width:{MEASURE}px;margin:27px 0 0">{esc(P["summary"])}</p>'
         + '<div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:40px">'
         + status
@@ -539,9 +547,11 @@ def project_page():
     # graduate light scope, so this is the token, not a painted-in colour.
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
-                f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
+                f'font-size:{T["s"]}px;font-weight:500;'
+                'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0')
+                ground='var(--primary)', pad='18px 0',
+                extra='border-top:1px solid var(--keyline);')
 
     # label, value, flag, open-by-default.
     # The brief puts supervisors, funding status and the key dates near the
@@ -550,7 +560,7 @@ def project_page():
         # Supervisors, funding status and the key dates now sit in the hero.
         # Only the longer funding wording stays here, which is where the call
         # asked for it to live.
-        ('Funding', esc(P['funding_text']), ann_new('New: status'), True),
+        ('Funding', esc(P['funding_text']), ann_new('New: status'), False),
         ('Reference ID',
          f'<span style="font-variant-numeric:tabular-nums">{esc(P["ref"])}</span>',
          ann_new() + ' '
@@ -693,7 +703,7 @@ def finder_page():
           'align-items:end;margin-top:40px">'
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);margin:0">'
           'Find a research project</h1>'
-        + f'<p style="margin:0 0 8px;font-size:{T["m"]}px;line-height:1.5;'
+        + f'<p style="margin:0 0 8px;font-size:{T["m"]}px;line-height:1.6;'
           'color:var(--body);max-width:760px">As a student enrolled on a '
           'postgraduate research course at Oxford, you will typically focus on '
           'a research project, working with an academic supervisor who will '
@@ -721,7 +731,7 @@ def finder_page():
         for f in FILTERS)
     filters = sec(
         'Filter results|numiko:course-filters',
-        f'<h2 style="font-size:{T["xxl"]}px;color:var(--themed-text);'
+        f'<h2 style="font-size:{T["xxl"]}px;color:var(--heading);'
         'margin:0 0 33px">Filter results</h2>'
         '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">'
         + controls + '</div>'
@@ -731,7 +741,8 @@ def finder_page():
         # 4px radius, and Clear filters at 17.6 hard right.
         + '<div style="display:flex;flex-wrap:wrap;align-items:center;'
           'gap:22px;margin-top:33px">'
-        + f'<span style="font-size:{T["m"]}px;color:var(--themed-text)">'
+        + f'<span style="font-size:{T["m"]}px;line-height:1.6;'
+          'color:var(--themed-text)">'
           'Showing results for:</span>'
         + '<span style="display:inline-flex;align-items:center;gap:5.5px;'
           'background:var(--accent);color:var(--primary);border-radius:4px;'
@@ -885,7 +896,7 @@ def _acc_item(title, body='', open_=False, flag=''):
         # own item keeps that scroll a no-op. Live gives its own triggers a
         # scroll margin for the same reason, so one is carried here too.
         '<div style="position:relative;scroll-margin-top:44px;'
-        'padding:22px 0;border-top:1px solid var(--body)">'
+        'padding:22px 0;border-top:1px solid var(--keyline)">'
         '<input type="checkbox" class="acc-t acc-x" id="%s"%s>'
         % (cid, ' checked' if open_ else '')
         + f'<h3 style="margin:0;font-size:{T["m"]}px;font-weight:500;'
@@ -946,16 +957,18 @@ def collection_page():
                COLL['title']])
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'max-width:{MEASURE}px;margin:40px 0 0">{esc(COLL["title"])}</h1>'
-        + f'<p style="font-size:{T["m"]}px;line-height:1.5;color:var(--body);'
+        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
           f'max-width:{MEASURE}px;margin:27px 0 0">{esc(COLL["summary"])}</p>',
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD))
 
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
-                f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
+                f'font-size:{T["s"]}px;font-weight:500;'
+                'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0')
+                ground='var(--primary)', pad='18px 0',
+                extra='border-top:1px solid var(--keyline);')
 
     about = sec('Rich text|numiko:rich-text',
                 _split('About', _paras(COLL_ABOUT)),
@@ -963,7 +976,7 @@ def collection_page():
 
     items = [_acc_item(course,
                        ''.join(_proj_row(t, s) for t, s in projects),
-                       open_=(i == 1))
+                       open_=False)
              for i, (course, projects) in enumerate(COLL_COURSES)]
     head, body = accordion(items, label=('Research projects', ann_new('New slice')))
 
@@ -1088,7 +1101,7 @@ def _deadline_box():
             f'<span style="display:block;font-size:{T["s"]}px;font-weight:700;'
             f'color:var(--themed-text)">{esc(date)}</span>'
             '</div>'
-            f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.5;'
+            f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.2;'
             f'color:var(--accent)">{esc(note)}</p>'
             '</div>')
     return (
@@ -1100,7 +1113,7 @@ def _deadline_box():
         + icon('calendar', 27, 'var(--accent)', 'flex:none')
         + 'Application deadlines</h3>'
         + ''.join(rows)
-        + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.5;'
+        + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.2;'
           f'color:var(--themed-text)">{esc(DEADLINE_NOTE)}</p>'
         '</div>')
 
@@ -1186,13 +1199,15 @@ def _mode_card(name, length):
         '<div>'
         f'<p style="margin:0;font-size:{T["s"]}px;'
         f'color:var(--themed-text)">{esc(C["deadline_label"])}</p>'
-        f'<p style="margin:4px 0 0;font-size:{T["s"]}px;'
+        # live gives this one prose leading, not the card's 1.2: it is a
+        # full sentence that wraps
+        f'<p style="margin:4px 0 0;font-size:{T["s"]}px;line-height:1.6;'
         f'color:var(--accent)">{esc(C["deadline"])}</p>'
         '</div>'
         '<a class="btn" href="#" style="flex:none">Apply</a>'
         '</div>'
         # 1px of --body at 30%, as measured
-        '<hr style="border:0;border-top:1px solid var(--body);opacity:.3;'
+        '<hr style="border:0;border-top:1px solid var(--keyline);'
         'margin:22px 0 0">'
         + row('time', 'Expected length', length)
         + row('calendar', 'Expected start date', C['start'])
@@ -1215,7 +1230,8 @@ def course_page():
           f'{esc(C["eyebrow"])}</span>'
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'margin:11px 0 0">{esc(C["title"])}</h1>'
-        + f'<p style="font-size:{T["m"]}px;line-height:1.5;color:var(--body);'
+        + f'<p style="font-size:{T["m"]}px;line-height:1.6;'
+          f'color:var(--themed-text);'
           f'max-width:{MEASURE}px;margin:27px 0 0">{esc(C["summary"])}</p>'
         + '<div style="display:grid;grid-template-columns:repeat(2,1fr);'
           'gap:32px;margin-top:44px">'
@@ -1271,9 +1287,11 @@ def course_page():
 
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
-                f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
+                f'font-size:{T["s"]}px;font-weight:500;'
+                'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0')
+                ground='var(--primary)', pad='18px 0',
+                extra='border-top:1px solid var(--keyline);')
 
     about = sec(
         'Rich text|numiko:rich-text',
@@ -1296,8 +1314,10 @@ def project_closed():
     cropped: a window onto a longer page, not a shorter page."""
     strip = sec('Section menu|nav in block-numiko-mainpagecontent',
                 '<span style="display:inline-flex;align-items:center;gap:10px;'
-                f'font-size:{T["s"]}px;font-weight:500;color:var(--accent)">'
+                f'font-size:{T["s"]}px;font-weight:500;'
+                'color:var(--themed-text)">'
                 'Show contents' + icon('chevron-down', 18) + '</span>',
-                ground='var(--primary)', pad='18px 0')
+                ground='var(--primary)', pad='18px 0',
+                extra='border-top:1px solid var(--keyline);')
     return ('<div data-theme="graduate">'
             + chrome.header() + project_hero(closed=True) + strip + '</div>')

@@ -186,10 +186,19 @@ BODY = """
 @font-face{font-family:"Tiempos Headline";font-weight:400;font-style:normal;
   font-display:swap;src:url("fonts/TiemposHeadline-Light.otf") format("opentype")}
 *{box-sizing:border-box}
-body{margin:0;background:%(GREY)s;color:%(INK)s;font-family:"DM Sans",Helvetica,Arial,sans-serif;font-size:22px;line-height:1.6;-webkit-font-smoothing:antialiased}
+/* Keylines. Live rules light grounds with #61615F, which it names
+   surface-primary-keyline, and dark grounds with white at 10%%. The token
+   layer carries neither, and the boards had been drawing rules three
+   different ways: a hardcoded #C9C9CE in this sheet, --body at full
+   strength on the accordion, and --body at 30%% opacity in the hero. One
+   name, defined once per scope, so every rule can say var(--keyline) and
+   land correctly on whichever ground it sits on. */
+:root{--keyline:#61615F}
+[data-component-theme=dark],.ond{--keyline:rgba(255,255,255,.1)}
+body{margin:0;background:%(GREY)s;color:%(INK)s;font-family:"DM Sans",Helvetica,Arial,sans-serif;font-size:22px;line-height:1.2;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:"Tiempos Headline","Source Serif 4",Georgia,serif;font-weight:500;margin:0;line-height:1.2}
 p{margin:0 0 var(--sp-28)}
-a{color:var(--accent)}
+a{color:var(--themed-text)}
 svg{display:inline-block;vertical-align:middle}
 .c{max-width:1920px;margin:0 auto;padding:0 %(GUTTER)spx}
 .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:%(COLGAP)spx}
@@ -265,8 +274,8 @@ a:hover,a:focus-visible{text-decoration:none}
    white, so the border token is what keeps it visible on a white card. */
 .tag{display:inline-flex;align-items:center;gap:var(--sp-8);background:var(--tag-background);color:var(--tag-text);border:1px solid var(--border);font-size:14.08px;font-weight:500;line-height:1.2;padding:var(--fl-3xs) var(--fl-2xs);border-radius:5px}
 
-details{border-bottom:1px solid %(RULE)s}
-details:first-of-type{border-top:1px solid %(RULE)s}
+details{border-bottom:1px solid var(--keyline)}
+details:first-of-type{border-top:1px solid var(--keyline)}
 details>summary{list-style:none;cursor:pointer;padding:var(--fl-sm) 0;font-size:22px;font-weight:500;line-height:1.2;color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:var(--fl-md)}
 details>summary::-webkit-details-marker{display:none}
 details>summary .ch{transition:transform .3s cubic-bezier(.4,0,.2,1)}

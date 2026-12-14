@@ -48,9 +48,14 @@ _MENU = ('<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" '
 
 _LINK = ('<a href="#" class="u ond" style="color:var(--themed-text);'
          'font-size:17.6px;font-weight:400">%s</a>')
+# Search is boxed on live the same way the links are, 226x46; Menu is not.
 _CTRL = ('<span style="display:inline-flex;align-items:center;gap:5.5px;'
          'font-size:17.6px;font-weight:500;color:var(--themed-text);'
          'cursor:pointer">%s%s</span>')
+_CTRL_BOXED = ('<span style="display:inline-flex;align-items:center;gap:22px;'
+               'font-size:17.6px;font-weight:500;color:var(--themed-text);'
+               'cursor:pointer;border:1px solid var(--keyline);'
+               'border-radius:5px;padding:11px 22px">%s%s</span>')
 
 
 def header():
@@ -64,7 +69,9 @@ def header():
     return (
         '<header class="ond" data-block="Header region|'
         'numiko:search-dropdown + numiko:menu-drilldown" '
-        'style="background:var(--primary)">'
+        # live closes the header band with a keyline before the crumb
+        'style="background:var(--primary);'
+        'border-bottom:1px solid var(--keyline)">'
         '<div class="c" style="display:flex;align-items:center;'
         'justify-content:space-between;height:132px">'
         '<a href="#" style="flex:none">'
@@ -72,12 +79,15 @@ def header():
         'width="88" height="87" style="display:block;width:88px;height:87px">'
         '</a>'
         '<div style="display:flex;align-items:center;gap:68px">'
+        # live boxes the header links: 1px keyline all round at a 5px
+        # radius, 302x45 with 22 between them
         '<nav aria-label="Primary" style="display:flex;align-items:center;'
-        'gap:22px">'
+        'gap:22px;border:1px solid var(--keyline);border-radius:5px;'
+        'padding:11px 16.5px">'
         + ''.join(_LINK % t for t in ('Admissions', 'News', 'Research')) +
         '</nav>'
         '<div style="display:flex;align-items:center;gap:22px">'
-        + (_CTRL % ('Search', _SEARCH))
+        + (_CTRL_BOXED % ('Search', _SEARCH))
         + (_CTRL % ('Menu', _MENU)) +
         '</div></div></div></header>')
 
