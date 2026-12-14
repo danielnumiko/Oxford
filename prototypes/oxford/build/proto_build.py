@@ -134,7 +134,18 @@ admissions site, in teal and gold.">
     flex:none}
   #back:hover{background:#4f504e}
   #back[disabled]{opacity:.4;cursor:default}
-  #hint{opacity:.55;margin-left:auto;margin-bottom:11px;flex:none}
+  /* The hotspot switch and its key. Magenta on purpose: there is no pink
+     anywhere in Oxford's palette, so a reader can never mistake these
+     marks for part of the design. */
+  #spots{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
+    border-radius:5px;padding:5px 11px;cursor:pointer;margin-bottom:6px;
+    margin-left:auto;flex:none;display:flex;align-items:center;gap:7px}
+  #spots:hover{background:#4f504e}
+  #spots i{width:13px;height:13px;border:2px dashed #FF3DA6;border-radius:3px;
+    display:block;flex:none}
+  #spots.off{opacity:.5}
+  #spots.off i{border-color:#8a8a88}
+  #hint{opacity:.55;margin-bottom:11px;flex:none}
   @media (max-width:760px){ #hint{display:none} }
   #wrap{position:fixed;inset:46px 0 0 0;overflow:hidden}
   /* A scaled element still takes up its unscaled box, so centring it with
@@ -156,6 +167,8 @@ admissions site, in teal and gold.">
 <div id="tabs">
   <button id="back" disabled>Back</button>
   <div id="strip"></div>
+  <button id="spots" title="Outline everything that goes somewhere">
+    <i></i>Clickable</button>
   <span id="hint">1920 &times; 1080</span>
 </div>
 <div id="wrap"><div id="stage"><div id="view"></div></div></div>
@@ -169,6 +182,16 @@ admissions site, in teal and gold.">
   var trail = [];   // not "history": window.history is read-only, and
                     // assigning over it makes every push throw
   var sheet = null;
+
+  var HOTSPOTS = [
+    ':host(.spots) a[href$=".html"]{',
+    '  outline:3px dashed #FF3DA6;outline-offset:3px;border-radius:2px;',
+    '  animation:hs 1.7s ease-in-out infinite}',
+    '@keyframes hs{',
+    '  0%,100%{outline-color:#FF3DA6}',
+    '  50%{outline-color:rgba(255,61,166,.3)}}'
+  ].join(' ');
+
 
   // Every page, in journey order.
   var PAGES = [
@@ -231,7 +254,8 @@ admissions site, in teal and gold.">
         document.head.appendChild(fs);
       }
     }
-    root.innerHTML = '<style>' + sheet + '</style>' + doc.body.innerHTML;
+    root.innerHTML = '<style>' + sheet + HOTSPOTS + '</style>'
+      + doc.body.innerHTML;
     view.scrollTop = 0;
     document.title = (doc.title || '').split(' | ')[0]
       + ' \u2014 Oxford prototype';
@@ -269,6 +293,20 @@ admissions site, in teal and gold.">
     e.preventDefault();
     go(href);
   });
+
+  // On by default: someone opening this cold should be able to see where
+  // the journey goes without being told. The switch is there for anyone
+  // looking at the design itself.
+  var spots = document.getElementById('spots');
+  function setSpots(on) {
+    view.classList.toggle('spots', on);
+    spots.classList.toggle('off', !on);
+    spots.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  spots.addEventListener('click', function () {
+    setSpots(!view.classList.contains('spots'));
+  });
+  setSpots(true);
 
   back.addEventListener('click', function () {
     if (trail.length < 2) return;
