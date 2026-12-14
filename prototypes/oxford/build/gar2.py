@@ -896,6 +896,9 @@ C = dict(
 MODES = (('Full time', '3-4 years'), ('Part time', '6-8 years'))
 
 ABOUT = (
+    # The full live text. These are HTML fragments, not plain strings: the
+    # second and the Research areas reference carry links, so they are not
+    # passed through esc(). Every word is live's.
     'As a doctoral student, your primary focus will be your research, which '
     'will be conducted within one or more of the existing research groups. '
     'You will be expected to develop an original research project under the '
@@ -905,9 +908,93 @@ ABOUT = (
     'methods provision available across the University. The DPhil in Biology '
     'offers high employability across a range of career trajectories in and '
     'outside academia.',
+
     'To learn more about the research topics you\u2019ll have the opportunity '
-    'to explore, please refer to the Research areas section of this page.',
+    'to explore, please refer to the <a class="u" href="https://www.ox.ac.uk'
+    '/admissions/graduate/courses/dphil-biology#research-areas">Research '
+    'areas</a> section of this page.',
+
+    'Doctoral research projects can be based on fieldwork (sometimes in '
+    'remote places), laboratory experiments, analysis of existing data sets, '
+    'mathematical theory, bioinformatic tools or a combination of these '
+    'approaches. In all cases, doctoral projects must be original and '
+    'rigorous, leading to publications in peer-reviewed scientific journals. '
+    'The majority of your time will, therefore, be spent in independent '
+    'self-directed research and will involve a mixture of experimental, '
+    'computational and observational activities.',
+
+    'You will be part of a vibrant educational research community that '
+    'includes an active set of doctoral student-led events, seminars and '
+    'workshops. You will have the opportunity to present and discuss your '
+    'work in progress with your supervisor, other faculty members and peers, '
+    'informally day-to-day and by attending a variety of seminars and '
+    'workshops in the department and at conferences elsewhere.',
+
+    'The department has a friendly graduate community which provides a '
+    'welcoming network to new students. The graduate student community '
+    'offers a supportive environment, both social and scientific, allowing '
+    'new graduates to develop into well-rounded and confident scientists. '
+    'Graduates are a valued part of the department\u2019s research community '
+    'and their work is showcased annually at the departmental Graduate '
+    'Symposium.',
 )
+
+# Measured on live at 1920: the box is --border at a 5px radius with 22x33
+# of padding and 16.5 between its rows; the heading is a gold calendar icon
+# and Tiempos 27.5 in --heading; each row gives a third of its width to the
+# time and date, 14.08 of --body over 17.6 bold of --themed-text, with the
+# note beside it in 17.6 of --accent; rows rule off at 10% white.
+DEADLINES = (
+    ('12:00 midday UK time', 'Wednesday, 6 January, 2027',
+     'You must submit by this deadline to be considered for Oxford '
+     'scholarships'),
+    ('12:00 midday UK time', 'Tuesday, 2 March, 2027',
+     'Expected to be the final application deadline for entry in 2027-28'),
+)
+DEADLINE_NOTE = ('After the final application deadline has passed, this '
+                 'course may remain open or reopen if places are available.')
+
+# Live runs a 16:9 photograph the full width of the container under the
+# deadlines, 1788x660 at 1920, square-cornered and cropped to fill.
+HERO_IMAGE = 'img/biology-hero.webp'
+
+
+def _deadline_box():
+    rows = []
+    for i, (label, date, note) in enumerate(DEADLINES):
+        last = i == len(DEADLINES) - 1
+        rows.append(
+            '<div style="display:flex;align-items:center;gap:22px;'
+            + ('' if last else 'padding-bottom:22px;border-bottom:1px solid '
+                               'color-mix(in srgb,var(--white) 10%,transparent);')
+            + '">'
+            '<div style="flex:0 0 33.333%">'
+            f'<span style="display:block;font-size:{T["xs"]}px;'
+            f'color:var(--body)">{esc(label)}</span>'
+            f'<span style="display:block;font-size:{T["s"]}px;font-weight:700;'
+            f'color:var(--themed-text)">{esc(date)}</span>'
+            '</div>'
+            f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.5;'
+            f'color:var(--accent)">{esc(note)}</p>'
+            '</div>')
+    return (
+        '<div data-block="Application deadlines|numiko:deadlines" '
+        'style="background:var(--border);border-radius:5px;padding:22px 33px;'
+        'display:flex;flex-direction:column;gap:16.5px;margin-top:44px">'
+        '<h3 style="display:flex;align-items:center;gap:11px;margin:0;'
+        f'font-size:{T["l"]}px;font-weight:500;color:var(--heading)">'
+        + icon('calendar', 27, 'var(--accent)', 'flex:none')
+        + 'Application deadlines</h3>'
+        + ''.join(rows)
+        + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.5;'
+          f'color:var(--themed-text)">{esc(DEADLINE_NOTE)}</p>'
+        '</div>')
+
+
+def _hero_image():
+    return ('<img src="%s" alt="" data-block="Hero image|numiko:media" '
+            'style="display:block;width:100%%;height:660px;object-fit:cover;'
+            'margin-top:44px">' % HERO_IMAGE)
 
 
 def _mode_card(name, length):
@@ -965,8 +1052,15 @@ def course_page():
     hero = sec(
         'Hero: course|numiko:breadcrumb + numiko:hero',
         crumb(['Home', 'Admissions', 'Graduate', 'Courses', C['title']])
-        + f'<span style="display:block;margin-top:40px;font-size:{T["xs"]}px;'
-          f'font-weight:500;color:var(--accent)">{esc(C["eyebrow"])}</span>'
+        # Daniel asked for a pill. Live sets this as plain cream text with a
+        # hover underline, so this is a change from live, not a correction to
+        # it. The colours are the site's own tag component; only the radius
+        # is carried to a full round.
+        + '<span style="display:inline-flex;align-items:center;margin-top:40px;'
+          'background:var(--border);color:var(--themed-text);'
+          f'font-size:{T["xs"]}px;font-weight:500;line-height:1.2;'
+          'padding:8px 16.5px;border-radius:999px">'
+          f'{esc(C["eyebrow"])}</span>'
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'margin:11px 0 0">{esc(C["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.5;color:var(--body);'
@@ -974,7 +1068,10 @@ def course_page():
         + '<div style="display:grid;grid-template-columns:repeat(2,1fr);'
           'gap:32px;margin-top:44px">'
         + ''.join(_mode_card(n, l) for n, l in MODES)
-        + '</div>',
+        + '</div>'
+        # live's order below the cards: deadlines, then the photograph
+        + _deadline_box()
+        + _hero_image(),
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
 
@@ -999,11 +1096,21 @@ def course_page():
         'flex-direction:column;justify-content:center">'
         + f'<h2 style="font-size:{T["xl"]}px;color:var(--heading);'
           'margin:0 0 var(--sp-28)">Find a research project</h2>'
+        # Live copy from the course page, supplied verbatim. The links go
+        # to the Department of Biology, which is where live sends them.
         + f'<p style="font-size:{T["s"]}px;line-height:1.7;color:var(--body);'
-          'margin:0 0 33px">As a student enrolled on a postgraduate research '
-          'course at Oxford, you will typically focus on a research project, '
-          'working with an academic supervisor who will oversee your '
-          'studies.</p>'
+          'margin:0 0 22px">You will have the opportunity to undertake '
+          'research within the specialised themes of this course.</p>'
+        + f'<p style="font-size:{T["s"]}px;line-height:1.7;color:var(--body);'
+          'margin:0 0 33px">Before you apply, you will need to identify the '
+          'area of research that interests you and named '
+          '<a class="u" href="https://www.biology.ox.ac.uk/people">potential '
+          'supervisor(s)</a> within the Department of Biology. Information on '
+          '<a class="u" href="https://www.biology.ox.ac.uk/people">academic '
+          'and research staff</a> and '
+          '<a class="u" href="https://www.biology.ox.ac.uk/research">'
+          'departmental research</a> can be found on the department\u2019s '
+          'website.</p>' 
         + '<a class="btn" href="gar-finder.dc.html" '
           'style="align-self:flex-start">'
           'View research projects for this course<span>'
@@ -1020,8 +1127,9 @@ def course_page():
     about = sec(
         'Rich text|numiko:rich-text',
         _split('About the course',
+               # ABOUT carries links, so it is already markup
                ''.join(f'<p style="margin:0 0 27px;font-size:{T["s"]}px;'
-                       f'line-height:1.7;color:var(--body)">{esc(p)}</p>'
+                       f'line-height:1.7;color:var(--body)">{p}</p>'
                        for p in ABOUT)),
         crest=True, pad='%dpx 0' % PAD)
 
