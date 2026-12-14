@@ -589,22 +589,21 @@ def project_hero(closed=False):
 
 
 def _project_facts(closed=False):
-    """Every structured field of the project, one card, one treatment.
+    """Every structured field of the project, in one card, under one heading.
 
-    Two registers in here read as two different kinds of thing and invited
-    the question of why a field was in one and not the other. They are all
-    the same kind of thing, so they are all drawn the same way: a gold icon,
-    the label, and the value underneath it. Nothing is quieter than anything
-    else.
+    Eleven fields drawn at one level read as a wall whatever the column
+    count: there is no entry point and no reason for the eye to stop
+    anywhere. The fix is not fewer fields or narrower columns, it is
+    chunking - three named groups of three, two and six, so a reader scans
+    three things and then reads the one they want.
 
-    Three columns rather than four. Four at this width packs the labels
-    tight enough to read as a table; three gives each field about 545px,
-    which suits a two-line value like the supervisors and a long label like
-    the mode of study, and keeps the card to four rows.
+    The card is called Key facts because that is what live calls this exact
+    content: its own project page carries an h2 Key facts over the same
+    material. The group names are composed rather than lifted - live has no
+    counterpart, because live has no grouping.
 
-    Drawn as the course page draws its hero blocks, because this is the same
-    furniture doing the same job: --border card, 5px radius, 22x33 padding,
-    a 22px gold icon and 16.5 to the label/value stack.
+    Within a group nothing changes: gold icon, label, value underneath,
+    three columns. Same treatment for all of them.
     """
     def cell(ic, label, value):
         return (
@@ -616,39 +615,52 @@ def _project_facts(closed=False):
             f'<span style="display:block;margin-top:2px;font-size:{T["s"]}px;'
             f'color:var(--heading)">{value}</span>'
             '</div></div>')
+
+    def group(name, cells, first=False):
+        """A named run of fields, ruled off from the one above it."""
+        return (
+            '<div style="%s">' % ('' if first else
+                'margin-top:33px;padding-top:33px;'
+                'border-top:1px solid var(--keyline);')
+            + f'<h3 style="margin:0 0 22px;font-size:{T["s"]}px;'
+              f'font-weight:500;color:var(--accent)">{esc(name)}</h3>'
+            + '<div style="display:grid;grid-template-columns:repeat(3,1fr);'
+              'gap:22px 44px;align-items:start">'
+            + ''.join(cells) + '</div></div>')
+
     sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
            f'{esc(P["sup_ox"])}</span>')
     collection = (f'<a href="gar-collection.dc.html" class="u" '
                   f'style="color:inherit">{esc(P["collection"])}</a>')
     ref = (f'<span style="font-variant-numeric:tabular-nums">'
            f'{esc(P["ref"])}</span>')
-    # Everything structured lives in here, status and deadline included.
-    # They were chips floating above the card and a date sitting beside the
-    # Apply button, which meant a reader had three places to look for facts
-    # of the same kind. One box, one treatment, nothing said twice.
-    #
-    # Ordered by what somebody deciding whether to apply reaches for first:
-    # whether they can apply at all, by when, for which year, on what money
-    # and through whom; then who supervises it and how it runs; then the
-    # administrative detail nobody decides on.
     return (
         '<div style="background:var(--border);border-radius:5px;'
-        'padding:22px 33px;margin-top:44px;display:grid;'
-        'grid-template-columns:repeat(3,1fr);gap:33px 44px;'
-        'align-items:start">'
-        + cell('info', 'Status',
-               'Closed' if closed else 'Accepting applications')
-        + cell('calendar', 'Application deadline', esc(P['deadline']))
-        + cell('time', 'Year of entry', esc(P['entry']))
-        + cell('funding', 'Funding status', esc(P['funding_status']))
-        + cell('collection', 'Project collection', collection)
-        + cell('person', 'Supervisor(s)', sup)
-        + cell('hourglass', 'Mode of study and expected length',
-               esc(P['mode']))
-        + cell('people', 'Places available', esc(P['places']))
-        + cell('tag', 'Subject area', esc(P['subject']))
-        + cell('hash', 'Reference ID', ref)
-        + cell('book', 'Course offering this project', _courses())
+        'padding:33px;margin-top:44px">'
+        + f'<h2 style="margin:0 0 33px;font-size:{T["l"]}px;'
+          f'color:var(--heading)">Key facts</h2>'
+        # whether they can apply at all, and by when
+        + group('Applying', [
+            cell('info', 'Status',
+                 'Closed' if closed else 'Accepting applications'),
+            cell('calendar', 'Application deadline', esc(P['deadline'])),
+            cell('time', 'Year of entry', esc(P['entry'])),
+          ], first=True)
+        # on what money, and through whom
+        + group('Funding', [
+            cell('funding', 'Funding status', esc(P['funding_status'])),
+            cell('collection', 'Project collection', collection),
+          ])
+        # what the project is and how it runs
+        + group('The project', [
+            cell('book', 'Course offering this project', _courses()),
+            cell('person', 'Supervisor(s)', sup),
+            cell('hourglass', 'Mode of study and expected length',
+                 esc(P['mode'])),
+            cell('people', 'Places available', esc(P['places'])),
+            cell('tag', 'Subject area', esc(P['subject'])),
+            cell('hash', 'Reference ID', ref),
+          ])
         + '</div>')
 
 
