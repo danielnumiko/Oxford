@@ -564,19 +564,31 @@ def _meta(label, value):
 # cannot just be a quiet grey chip: it keeps a solid badge and a muted ground.
 CLOSED_BG, CLOSED_INK, CLOSED_GROUND = '#4A4A48', '#FFFFFF', '#F6F6F5'
 
+# The listing ground. Live's course results sit on --off-white-100 with white
+# cards on top; the boards took it from the body rule, which a board cannot
+# rely on, so the sections carry it themselves.
+GREY_GROUND = 'var(--off-white-100)'
+
 
 def _result(it, flag=False):
     board = ('gar-project.dc.html' if it['open']
              else 'gar-project-closed.dc.html')
-    if it['open']:
-        status = tag('Accepting applications')
-        ground, title_colour = '#fff', 'var(--heading)'
-    else:
-        status = ('<span class="tag" style="background:%s;color:%s">Closed</span>'
-                  % (CLOSED_BG, CLOSED_INK))
-        ground, title_colour = CLOSED_GROUND, CLOSED_BG
-    outline = ('background:transparent;color:var(--accent);'
+    # Live's course results set the status tag solid and leave the rest
+    # outlined, so the state reads first and the facets sit behind it.
+    # Measured on find-your-course at 1920: solid is --primary on --accent,
+    # outlined is the same shape in white with a 1px --accent edge; both
+    # 14.08/500, 5.5x11 padding, 5px radius, 11 between them.
+    solid = 'background:var(--accent);color:var(--primary);border:0'
+    outline = ('background:var(--white);color:var(--accent);'
                'border:1px solid var(--accent)')
+    if it['open']:
+        status = ('<span class="tag" style="%s">Accepting applications</span>'
+                  % solid)
+        ground, title_colour = 'var(--white)', 'var(--heading)'
+    else:
+        status = ('<span class="tag" style="background:%s;color:%s;border:0">'
+                  'Closed</span>' % (CLOSED_BG, CLOSED_INK))
+        ground, title_colour = CLOSED_GROUND, CLOSED_BG
     pills = (status
              + '<span class="tag" style="%s">Fully funded</span>' % outline
              + '<span class="tag" style="%s">Ellison Institute of Technology'
@@ -644,7 +656,9 @@ def finder_page():
         'margin:0 0 33px">Filter results</h2>'
         '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">'
         + controls + '</div>',
-        ground='var(--primary)', dark=True, pad='0 0 %dpx' % PAD)
+        # live opens this block with a full 66 above the heading; it ran
+        # straight on from the search field before
+        ground='var(--primary)', dark=True, pad='%dpx 0 %dpx' % (PAD, PAD))
 
     count = sec(
         'Result count|numiko:course-results',
@@ -652,7 +666,7 @@ def finder_page():
         f'<span style="font-size:{T["m"]}px;font-weight:500;'
         'color:var(--heading)">1 - 5 of 47 Results</span>'
         + ann_unresolved('Unresolved: does this default to projects still open?')
-        + '</div>', pad='48px 0 33px')
+        + '</div>', ground=GREY_GROUND, pad='48px 0 33px')
 
     closed_seen = [False]
     def row(it):
@@ -661,7 +675,8 @@ def finder_page():
             closed_seen[0] = True
         return _result(it, flag)
     results = sec('Result list|numiko:project-result',
-                  ''.join(row(it) for it in LISTING), pad='0 0 22px')
+                  ''.join(row(it) for it in LISTING),
+                  ground=GREY_GROUND, pad='0 0 22px')
 
     pager = sec(
         'Pagination|numiko:pager',
@@ -677,7 +692,7 @@ def finder_page():
             for n in ('1', '2', '3', '4', '5'))
         + '<span style="display:inline-flex;align-items:center;gap:10px">'
           'Next page' + icon('chevron-right', 18) + '</span></div>',
-        pad='0 0 %dpx' % PAD)
+        ground=GREY_GROUND, pad='0 0 %dpx' % PAD)
 
     return ('<div data-theme="graduate">'
             + chrome.header() + hero + filters + count + results + pager + chrome.footer() + '</div>')
