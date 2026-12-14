@@ -137,14 +137,13 @@ admissions site, in teal and gold.">
   /* The hotspot switch and its key. Magenta on purpose: there is no pink
      anywhere in Oxford's palette, so a reader can never mistake these
      marks for part of the design. */
-  #spots{font:inherit;color:#e7e7e6;background:#3d3d3c;border:1px solid #4f504e;
-    border-radius:5px;padding:5px 11px;cursor:pointer;margin-bottom:6px;
-    margin-left:auto;flex:none;display:flex;align-items:center;gap:7px}
+  #spots{color:#FF3DA6;background:#3d3d3c;border:1px solid #4f504e;
+    border-radius:5px;width:30px;height:30px;padding:0;cursor:pointer;
+    margin-bottom:6px;margin-left:auto;flex:none;
+    display:flex;align-items:center;justify-content:center}
   #spots:hover{background:#4f504e}
-  #spots i{width:13px;height:13px;border:2px dashed #FF3DA6;border-radius:3px;
-    display:block;flex:none}
-  #spots.off{opacity:.5}
-  #spots.off i{border-color:#8a8a88}
+  #spots svg{width:17px;height:17px;display:block}
+  #spots.off{color:#8a8a88}
   #hint{opacity:.55;margin-bottom:11px;flex:none}
   @media (max-width:760px){ #hint{display:none} }
   #wrap{position:fixed;inset:46px 0 0 0;overflow:hidden}
@@ -167,8 +166,11 @@ admissions site, in teal and gold.">
 <div id="tabs">
   <button id="back" disabled>Back</button>
   <div id="strip"></div>
-  <button id="spots" title="Outline everything that goes somewhere">
-    <i></i>Clickable</button>
+  <button id="spots" aria-label="Show what is clickable"
+    title="Show what is clickable">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M7.2 2.6 18.5 13.9 13.4 14.4 16.4 20.3 14 21.5 11 15.6 7.2 19.2Z"
+        fill="currentColor"/></svg></button>
   <span id="hint">1920 &times; 1080</span>
 </div>
 <div id="wrap"><div id="stage"><div id="view"></div></div></div>
