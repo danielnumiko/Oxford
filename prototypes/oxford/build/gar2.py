@@ -1104,17 +1104,16 @@ HERO_IMAGE = 'img/biology-hero.webp'
 
 def _deadline_box():
     rows = []
-    for i, (label, date, note) in enumerate(DEADLINES):
-        last = i == len(DEADLINES) - 1
+    for label, date, note in DEADLINES:
         rows.append(
             '<div style="display:flex;align-items:center;gap:22px;'
-            + ('' if last else 'padding-bottom:22px;border-bottom:1px solid '
-                               'color-mix(in srgb,var(--white) 10%,transparent);')
-            + '">'
-            '<div style="flex:0 0 33.333%">'
-            f'<span style="display:block;font-size:{T["xs"]}px;'
+            'padding-bottom:22px;'
+            'border-bottom:1px solid var(--keyline)">'
+            '<div style="display:flex;flex-direction:column;gap:5.5px;'
+            'flex:0 0 33.333%">'
+            f'<span style="font-size:{T["xs"]}px;'
             f'color:var(--body)">{esc(label)}</span>'
-            f'<span style="display:block;font-size:{T["s"]}px;font-weight:700;'
+            f'<span style="font-size:{T["s"]}px;font-weight:700;'
             f'color:var(--themed-text)">{esc(date)}</span>'
             '</div>'
             f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.2;'
@@ -1124,9 +1123,10 @@ def _deadline_box():
         '<div data-block="Application deadlines|numiko:deadlines" '
         'style="background:var(--border);border-radius:5px;padding:22px 33px;'
         'display:flex;flex-direction:column;gap:16.5px;margin-top:44px">'
-        '<h3 style="display:flex;align-items:center;gap:11px;margin:0;'
+        '<h3 style="display:flex;align-items:center;gap:16.5px;'
+        'margin:0 0 22px;'
         f'font-size:{T["l"]}px;font-weight:500;color:var(--heading)">'
-        + icon('calendar', 27, 'var(--accent)', 'flex:none')
+        + icon('calendar', 22, 'var(--accent)', 'flex:none')
         + 'Application deadlines</h3>'
         + ''.join(rows)
         + f'<p style="margin:0;font-size:{T["s"]}px;line-height:1.2;'
