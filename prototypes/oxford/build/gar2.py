@@ -620,8 +620,14 @@ def _project_facts():
         'align-items:start">'
         + cell('person', 'Supervisor(s)', sup)
         + cell('funding', 'Funding', esc(P['funding_status']))
-        + cell('calendar', 'Application deadline', esc(P['deadline']))
-        + cell('time', 'Year of entry', esc(P['entry']))
+        # The deadline and the year of entry were two fields saying one
+        # thing: when you apply, and what you would start. Live's own course
+        # page already writes them as one line, "Upcoming application
+        # deadline for 2027-28 entry", so this follows live rather than
+        # inventing a merge. Nine fields fill three columns exactly.
+        + cell('calendar',
+               'Application deadline for %s entry' % P['entry'],
+               esc(P['deadline']))
         + cell('hourglass', 'Mode of study and expected length',
                esc(P['mode']))
         + cell('people', 'Places available', esc(P['places']))
