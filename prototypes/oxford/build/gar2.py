@@ -57,6 +57,9 @@ def icon(name, size=20, colour='currentColor', style=''):
         'arrow-right': '<path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
         'time': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M10 5.5V10l3 2" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
         'calendar': '<rect x="2.75" y="4" width="14.5" height="13.25" rx="1.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.75 8h14.5M6.5 2.75v2.5M13.5 2.75v2.5" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
+        'person': '<circle cx="10" cy="7" r="3.25" fill="none" stroke="CC" stroke-width="1.6"/><path d="M4 16.5c0-3 2.7-4.75 6-4.75s6 1.75 6 4.75" fill="none" stroke="CC" stroke-width="1.6" stroke-linecap="round"/>',
+        'funding': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M12 7.25H9.4a1.9 1.9 0 000 3.8h1.2a1.9 1.9 0 010 3.8H8M10 6v1.25M10 14.85v1.25" fill="none" stroke="CC" stroke-width="1.5" stroke-linecap="round"/>',
+        'close': '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" fill="none" stroke="CC" stroke-width="2" stroke-linecap="round"/>',
         'info': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M10 9.25v4.25" fill="none" stroke="CC" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.4" r="1" fill="CC"/>',
         'language': '<circle cx="10" cy="10" r="7.5" fill="none" stroke="CC" stroke-width="1.6"/><path d="M2.5 10h15M10 2.5c2 2.2 3 4.8 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.8-3-7.5s1-5.3 3-7.5z" fill="none" stroke="CC" stroke-width="1.6" stroke-linejoin="round"/>',
     }[name].replace('CC', colour)
@@ -300,6 +303,14 @@ LISTING = [
 
 FILTERS = ['Subject area', 'Project collection', 'Funding status',
            'Accepting applications']
+
+# The finder is entered from a course page, so it opens on that course's
+# subject rather than on everything. The listing below it still carries the
+# five projects lifted from the EIT collection, whose own subjects run wider
+# than this term: which subject area each project belongs to is one of the
+# three things the taxonomy does not yet answer, and it is flagged on the
+# board rather than settled here.
+PREFILTER = 'Biology'
 # -*- coding: utf-8 -*-
 # The two page builders. Appended to gar_head.py + the lifted content.
 
@@ -479,10 +490,46 @@ def project_hero(closed=False):
         + tag_outline(P['funding_status'])
         + tag_outline(P['collection'])
         + '</div>'
+        + _project_facts()
         + '<div style="display:flex;align-items:center;gap:27px;flex-wrap:wrap;'
           'margin-top:40px">' + action + ann_new() + '</div>',
         ground='var(--primary)', dark=True,
         pad='%dpx 0 %dpx' % (PAD, PAD_BIG))
+
+
+def _project_facts():
+    """Supervisors, funding status and the key dates, in the hero.
+
+    The brief puts these three near the top of a research project page, and
+    the call was specific that funding should read as a concise status there
+    with the longer wording kept elsewhere. They were all inside the Key
+    facts accordion, which is below the fold and shut.
+
+    Drawn as the course page draws its own hero blocks, because this is the
+    same furniture doing the same job: --border card, 5px radius, 22x33
+    padding, a gold icon and 16.5 to a label/value stack.
+    """
+    def cell(ic, label, value):
+        return (
+            '<div style="display:flex;gap:16.5px">'
+            + icon(ic, 22, 'var(--accent)', 'flex:none;margin-top:2px')
+            + '<div>'
+            f'<span style="display:block;font-size:{T["xs"]}px;'
+            f'color:var(--body)">{esc(label)}</span>'
+            f'<span style="display:block;margin-top:2px;font-size:{T["s"]}px;'
+            f'color:var(--heading)">{value}</span>'
+            '</div></div>')
+    sup = (f'{esc(P["sup_eit"])}<span style="display:block">'
+           f'{esc(P["sup_ox"])}</span>')
+    return (
+        '<div style="background:var(--border);border-radius:5px;'
+        'padding:22px 33px;margin-top:44px;display:grid;'
+        'grid-template-columns:1fr 1fr;gap:22px 44px">'
+        + cell('person', 'Supervisor(s)', sup)
+        + cell('funding', 'Funding', esc(P['funding_status']))
+        + cell('calendar', 'Application deadline', esc(P['deadline']))
+        + cell('time', 'Year of entry', esc(P['entry']))
+        + '</div>')
 
 
 def project_page():
@@ -500,18 +547,10 @@ def project_page():
     # The brief puts supervisors, funding status and the key dates near the
     # top, so those three are open; the rest follow live and stay collapsed.
     FACTS = [
-        ('Supervisor(s)',
-         '<span style="display:block">Ellison Institute of Technology: '
-         f'{esc(P["sup_eit"])}</span>'
-         '<span style="display:block;margin-top:8px">University of Oxford: '
-         f'{esc(P["sup_ox"])}</span>', '', True),
-        ('Funding',
-         tag(P['funding_status'])
-         + f'<span style="display:block;margin-top:14px;font-size:{T["s"]}px;'
-           'line-height:1.6;color:var(--body)">' + esc(P['funding_text'])
-         + '</span>', ann_new('New: status'), True),
-        ('Application deadline', esc(P['deadline']), ann_new(), True),
-        ('Year of entry', esc(P['entry']), ann_new(), False),
+        # Supervisors, funding status and the key dates now sit in the hero.
+        # Only the longer funding wording stays here, which is where the call
+        # asked for it to live.
+        ('Funding', esc(P['funding_text']), ann_new('New: status'), True),
         ('Reference ID',
          f'<span style="font-variant-numeric:tabular-nums">{esc(P["ref"])}</span>',
          ann_new() + ' '
@@ -661,10 +700,13 @@ def finder_page():
           'oversee your studies.</p></div>'
         + '<div style="display:flex;gap:16px;margin-top:40px;max-width:%dpx">'
           % MEASURE
+        # The finder is reached from a course, so it arrives already filtered
+        # to that course's subject: the field carries the term rather than
+        # the placeholder, and the applied filter is shown below the controls.
         + '<span class="fld" style="flex:1;display:flex;align-items:center;'
           'background:#fff;border-radius:6px;padding:0 22px;height:62px;'
-          f'font-size:{T["s"]}px;color:#767674">'
-          'Search by keyword eg Mathematics</span>'
+          f'font-size:{T["s"]}px;color:var(--ash-grey-800)">'
+          f'{esc(PREFILTER)}</span>'
         + '<span class="btn" style="height:62px">Search<span>'
         + icon('search', 18) + '</span></span></div>')
     hero = sec('Hero: title + summary|numiko:hero + numiko:course-search',
@@ -682,7 +724,24 @@ def finder_page():
         f'<h2 style="font-size:{T["xxl"]}px;color:var(--themed-text);'
         'margin:0 0 33px">Filter results</h2>'
         '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">'
-        + controls + '</div>',
+        + controls + '</div>'
+        # Measured on live's find-your-course with a term applied: a row 33
+        # below the controls, the label at 22 in --themed-text, the term as a
+        # removable chip in --accent on --primary at 14/500 with 5.5x11 and a
+        # 4px radius, and Clear filters at 17.6 hard right.
+        + '<div style="display:flex;flex-wrap:wrap;align-items:center;'
+          'gap:22px;margin-top:33px">'
+        + f'<span style="font-size:{T["m"]}px;color:var(--themed-text)">'
+          'Showing results for:</span>'
+        + '<span style="display:inline-flex;align-items:center;gap:5.5px;'
+          'background:var(--accent);color:var(--primary);border-radius:4px;'
+          f'padding:5.5px 11px;font-size:{T["xs"]}px;font-weight:500">'
+          f'{esc(PREFILTER)}' + icon('close', 14) + '</span>'
+        + '<span style="margin-left:auto;display:inline-flex;'
+          'align-items:center;gap:5.5px;'
+          f'font-size:{T["s"]}px;color:var(--themed-text)">Clear filters'
+        + icon('close', 16) + '</span>'
+        + '</div>',
         # live opens this block with a full 66 above the heading; it ran
         # straight on from the search field before
         ground='var(--primary)', dark=True, pad='%dpx 0 %dpx' % (PAD, PAD))
@@ -691,7 +750,7 @@ def finder_page():
         'Result count|numiko:course-results',
         '<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">'
         f'<span style="font-size:{T["m"]}px;font-weight:500;'
-        'color:var(--heading)">1 - 5 of 47 Results</span>'
+        'color:var(--heading)">1 - 5 of 12 Results</span>'
         + ann_unresolved('Unresolved: does this default to projects still open?')
         + '</div>', pad='48px 0 33px')
 
@@ -817,7 +876,16 @@ def _acc_item(title, body='', open_=False, flag=''):
     ctrl = (f'<span style="display:flex;align-items:center;gap:16px">{flag}'
             if flag else '<span style="display:flex;align-items:center">')
     return (
-        '<div style="padding:22px 0;border-top:1px solid var(--body)">'
+        # position:relative matters. The trigger is a hidden checkbox the
+        # label points at, and clicking the label focuses it. An absolutely
+        # positioned box with no offsets resolves against the nearest
+        # positioned ancestor, which here is the page's grey region, so the
+        # checkbox landed at the top of the region and the browser scrolled
+        # the page up to the element it had just focused. Anchoring it to its
+        # own item keeps that scroll a no-op. Live gives its own triggers a
+        # scroll margin for the same reason, so one is carried here too.
+        '<div style="position:relative;scroll-margin-top:44px;'
+        'padding:22px 0;border-top:1px solid var(--body)">'
         '<input type="checkbox" class="acc-t acc-x" id="%s"%s>'
         % (cid, ' checked' if open_ else '')
         + f'<h3 style="margin:0;font-size:{T["m"]}px;font-weight:500;'
@@ -1067,7 +1135,18 @@ def hero_media():
         + f'<span style="font-size:{T["xs"]}px;font-weight:500;'
           f'color:var(--body)">{esc(HERO_CAPTION)}</span>'
         + '</div>',
-        ground=GREY_GROUND, pad='0')
+        # Daniel's call, and a change from live: live drops the photograph
+        # onto the page grey and butts the section menu straight under the
+        # caption. Here the teal carries on behind it instead, so the band
+        # reads as one piece, with 44 of it showing between the caption and
+        # the menu. The caption keeps the light scope, which is where its
+        # own tokens live, so only the ground moves.
+        # The band's teal is --primary only inside the dark scope. This block
+        # stays in the light scope, because that is where the caption's own
+        # tokens carry live's cream and grey, and there the same teal is
+        # --accent. Naming the scope's own token keeps it a token; flipping
+        # the block to dark would take the caption's colours with it.
+        ground='var(--accent)', pad='0 0 44px')
 
 
 def _mode_card(name, length):
@@ -1166,14 +1245,14 @@ def course_page():
         '<div class="ond" style="background:var(--primary);'
         'padding:var(--fl-2xl) var(--sp-72);display:flex;'
         'flex-direction:column;justify-content:center">'
-        + f'<h2 style="font-size:{T["xl"]}px;color:var(--heading);'
+        + f'<h2 style="font-size:{T["h"]}px;color:var(--heading);'
           'margin:0 0 var(--sp-28)">Find a research project</h2>'
         # Live copy from the course page, supplied verbatim. The links go
         # to the Department of Biology, which is where live sends them.
-        + f'<p style="font-size:{T["s"]}px;line-height:1.7;color:var(--body);'
+        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
           'margin:0 0 22px">You will have the opportunity to undertake '
           'research within the specialised themes of this course.</p>'
-        + f'<p style="font-size:{T["s"]}px;line-height:1.7;color:var(--body);'
+        + f'<p style="font-size:{T["m"]}px;line-height:1.6;color:var(--body);'
           'margin:0 0 33px">Before you apply, you will need to identify the '
           'area of research that interests you and named '
           '<a class="u" href="https://www.biology.ox.ac.uk/people">potential '
@@ -1200,8 +1279,8 @@ def course_page():
         'Rich text|numiko:rich-text',
         _split('About the course',
                # ABOUT carries links, so it is already markup
-               ''.join(f'<p style="margin:0 0 27px;font-size:{T["s"]}px;'
-                       f'line-height:1.7;color:var(--body)">{p}</p>'
+               ''.join(f'<p style="margin:0 0 27px;font-size:{T["m"]}px;'
+                       f'line-height:1.6;color:var(--body)">{p}</p>'
                        for p in ABOUT)),
         pad='%dpx 0' % PAD)
 
