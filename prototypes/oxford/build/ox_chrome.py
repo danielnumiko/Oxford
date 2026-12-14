@@ -48,14 +48,17 @@ _MENU = ('<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" '
 
 _LINK = ('<a href="#" class="u ond" style="color:var(--themed-text);'
          'font-size:17.6px;font-weight:400">%s</a>')
-# Search is boxed on live the same way the links are, 226x46; Menu is not.
-_CTRL = ('<span style="display:inline-flex;align-items:center;gap:5.5px;'
+# Live puts Search and Menu together in ONE box, 226x46: a keyline at a 5px
+# radius, 11x22 of padding, 22 between the two controls and 11 between each
+# label and its icon. The icons are gold, the labels cream.
+_CTRL = ('<span style="display:inline-flex;align-items:center;gap:11px;'
          'font-size:17.6px;font-weight:500;color:var(--themed-text);'
-         'cursor:pointer">%s%s</span>')
-_CTRL_BOXED = ('<span style="display:inline-flex;align-items:center;gap:22px;'
-               'font-size:17.6px;font-weight:500;color:var(--themed-text);'
-               'cursor:pointer;border:1px solid var(--keyline);'
-               'border-radius:5px;padding:11px 22px">%s%s</span>')
+         'cursor:pointer">%s'
+         '<span style="display:inline-flex;color:var(--accent)">%s</span>'
+         '</span>')
+_CTRL_BOX = ('<div style="display:inline-flex;align-items:center;gap:22px;'
+             'background:var(--primary);border:1px solid var(--keyline);'
+             'border-radius:5px;padding:11px 22px">%s</div>')
 
 
 def header():
@@ -86,10 +89,9 @@ def header():
         'padding:11px 16.5px">'
         + ''.join(_LINK % t for t in ('Admissions', 'News', 'Research')) +
         '</nav>'
-        '<div style="display:flex;align-items:center;gap:22px">'
-        + (_CTRL_BOXED % ('Search', _SEARCH))
-        + (_CTRL % ('Menu', _MENU)) +
-        '</div></div></div></header>')
+        + (_CTRL_BOX % ((_CTRL % ('Search', _SEARCH))
+                        + (_CTRL % ('Menu', _MENU)))) +
+        '</div></div></header>')
 
 
 def footer():

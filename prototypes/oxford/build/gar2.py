@@ -118,6 +118,20 @@ def tag(text):
     return '<span class="tag">%s</span>' % esc(text)
 
 
+def tag_status(text):
+    """Live's status chip: gold outline, gold text, nothing behind it.
+
+    It does the same job in three places on these pages, and live uses one
+    component for all three: the eyebrow above the page title, and Open on
+    each mode card. The sheet's .tag is Sitekit's own filled tag and paints
+    differently, so this is the one that answers to live.
+    """
+    return (f'<span style="display:inline-flex;align-items:center;flex:none;'
+            f'font-size:{T["xs"]}px;font-weight:500;line-height:1.2;'
+            'color:var(--accent);border:1px solid var(--accent);'
+            'border-radius:5px;padding:5.5px 11px">%s</span>' % esc(text))
+
+
 def tag_outline(text):
     return ('<span class="tag" style="background:transparent;'
             'color:var(--themed-text);border:1px solid var(--themed-text)">%s</span>'
@@ -1192,9 +1206,7 @@ def _mode_card(name, length):
         f'<h2 style="margin:0;font-size:{T["l"]}px;color:var(--heading)">'
         f'{esc(name)}</h2>'
         # live draws the status as an outlined chip, not loose text
-        f'<span style="flex:none;font-size:{T["xs"]}px;font-weight:500;'
-        'color:var(--accent);border:1px solid var(--accent);'
-        'border-radius:5px;padding:5.5px 11px">Open</span></div>'
+        + tag_status('Open') + '</div>'
         # the deadline and the apply button share a row on live
         '<div style="display:flex;align-items:center;'
         'justify-content:space-between;gap:22px;margin-top:22px">'
@@ -1225,11 +1237,11 @@ def course_page():
         # hover underline, so this is a change from live, not a correction to
         # it. The colours are the site's own tag component; only the radius
         # is carried to a full round.
-        + '<span style="display:inline-flex;align-items:center;margin-top:40px;'
-          'background:var(--border);color:var(--themed-text);'
-          f'font-size:{T["xs"]}px;font-weight:500;line-height:1.2;'
-          'padding:8px 16.5px;border-radius:999px">'
-          f'{esc(C["eyebrow"])}</span>'
+        # Live's eyebrow is not a pill of its own: it is the same chip the
+        # mode cards use for Open and Closed, outlined in gold at a 5px
+        # radius. One component, three jobs.
+        + '<div style="margin-top:40px">'
+        + tag_status(C['eyebrow']) + '</div>'
         + f'<h1 style="font-size:{T["hh"]}px;color:var(--heading);'
           f'margin:11px 0 0">{esc(C["title"])}</h1>'
         + f'<p style="font-size:{T["m"]}px;line-height:1.6;'
