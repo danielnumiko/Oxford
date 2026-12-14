@@ -1,0 +1,34 @@
+{
+  "project": "Oxford",
+  "status": "in-progress",
+  "sitekitFork": "n/a",
+  "artifacts": [
+    "https://claude.ai/artifact/VexMw6iqCyYbWhtUCg1gBd",
+    "https://claude.ai/artifact/Kg5Hoqn6qUeazD6GnJeGwa",
+    "https://danielnumiko.github.io/Oxford/prototypes/oxford/prototype/"
+  ],
+  "figmaFiles": [
+    "QBcZ7PsJmz59ygy7HREVaX"
+  ],
+  "componentCount": 17,
+  "newComponents": 5,
+  "newTokens": 8,
+  "keyInnovations": [
+    "Not a Sitekit fork: the token layer is READ OUT of a live production site (ox.ac.uk ships Numiko's own 32-name contract in six theme scopes), giving a two-year-old real-world instance of the Sitekit contract that nobody designed in Figma",
+    "A generated, token-bound, dual-published board pipeline: boards are emitted from Python, auto-bound to live's own token names, cut into a second artifact from the BOUND output, and gated by four audits every run - the source is the master, so hand edits are overwritten by design",
+    "Automated verification against the live site: a type fingerprint that diffs every leaf text run (size, weight, line height, colour, font) between live and the build, a geometry diff for vertical rhythm, and a spacing audit that fails the build on any off-scale value",
+    "The --keyline token: finding a CONCEPT the shipped token layer never named, which had caused three different hairline treatments to be invented independently",
+    "A prototype hotspot annotation layer in a colour the brand does not own (magenta), drawn with outline and a pseudo-element so it costs no layout and cannot swallow a click, switchable off for clean screenshots",
+    "Design decisions driven by the CMS content model: 'structured fields are not accordion items' came from back-end review and removed the accordion from the page entirely"
+  ],
+  "openThreads": [
+    "The Figma rebuild has not started: no GAR component has a Figma node, and the existing Oxford file is ~2 years old and never tokenised",
+    "The three Core colour mappings (--primary to Core/Default, --accent to Core/Foreground strong) are a proposal, not a reading - confirm before building into Figma",
+    "Five questions flagged to GAR and unanswered: reference ID format, subject-area taxonomy, which course the apply button targets, the 1.57:1 disabled-button contrast, and UNIQplus being undesigned",
+    "The deadline appears four times on the project page; the field card and the Apply button repeat the same date ~40px apart",
+    "The collection page still has an accordion that may contain structured fields rather than prose",
+    "One deliberate departure from live, unresolved: extra space between the course hero image and the anchor menu",
+    "193 colours and 214 font sizes still unbound, concentrated in the 18 hero-option exploration boards",
+    "Branch oxford-prototypes is unmerged into local main; two untracked paths offered for commit and unanswered"
+  ]
+}

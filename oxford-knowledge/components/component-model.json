@@ -1,0 +1,216 @@
+{
+  "_about": "One record per component on the Oxford GAR pages.",
+  "_verified": "2026-12-14. Component names and page coverage were extracted programmatically from the data-block markers in the five built boards, not recalled. Artifact file names verified against a live list_files call on both artifacts.",
+  "_figmaNodeIds": "No Figma node exists for any GAR component: the Figma rebuild has not started. Deliberately null rather than guessed.",
+  "_confluence": "No GAR component has a verified Confluence page id. The Sitekit space is SITEKIT (spaceId 13467650) with its matrix at pageId 1893302365, but no GAR component has been matched to a page in it, so the field is omitted rather than guessed.",
+  "components": [
+    {
+      "name": "Hero",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html",
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html",
+        "canvas: project/gar-project-closed.dc.html  |  prototype: gar-project-closed.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:hero",
+      "status": "built",
+      "isNew": false,
+      "notes": "Generic themed hero. On the project page it also carries the whole structured field card. Ground is var(--primary) with the dark scope applied. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Breadcrumb",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html",
+        "canvas: project/gar-project-closed.dc.html  |  prototype: gar-project-closed.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:breadcrumb",
+      "status": "built",
+      "isNew": false,
+      "notes": "Sits flush under the header as a strip of its own, not inside the hero's padding. Carries one keyline, on its underside; the rule above it is the header's own. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Header region",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html",
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html",
+        "canvas: project/gar-project-closed.dc.html  |  prototype: gar-project-closed.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:search-dropdown + numiko:menu-drilldown",
+      "status": "built",
+      "isNew": false,
+      "notes": "Search and Menu sit in ONE box 226x46 with gold icons, measured off live at 1920. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Footer",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html",
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:footer",
+      "status": "built",
+      "isNew": false,
+      "notes": "Generic. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Section menu (Show contents)",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html",
+        "canvas: project/gar-project-closed.dc.html  |  prototype: gar-project-closed.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": null,
+      "status": "built",
+      "isNew": false,
+      "notes": "Page-level anchor nav, NOT a numiko component: its block marker reads 'nav in block-numiko-mainpagecontent'. Full-bleed, 33px top and bottom, top keyline."
+    },
+    {
+      "name": "Rich text",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:rich-text",
+      "status": "built",
+      "isNew": false,
+      "notes": "12-column split: heading in columns 1-4, prose in 5-12, on the page ground with no panel. Measured on live. Several splits stack inside one section with the gap on the stack, never on each row. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Media / hero image",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:media",
+      "status": "built",
+      "isNew": false,
+      "notes": "Generic. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "CTA promo",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html",
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:cta",
+      "status": "built",
+      "isNew": false,
+      "notes": "Photograph beside a teal panel with heading, prose and a link. One component for both pages rather than two that drift. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Application deadlines",
+      "artifactFile": [
+        "canvas: project/gar-course.dc.html  |  prototype: gar-course.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:deadlines",
+      "status": "built",
+      "isNew": true,
+      "notes": "NEW. Gold-ground panel listing the application deadlines, every row ruled with var(--keyline) including the last. Research-admissions specific. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Project key facts (field list)",
+      "artifactFile": [
+        "canvas: project/gar-project.dc.html  |  prototype: gar-project.html",
+        "canvas: project/gar-project-closed.dc.html  |  prototype: gar-project-closed.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": null,
+      "status": "built",
+      "isNew": true,
+      "notes": "NEW, and the most-iterated element on the project. Nine structured fields of the research-project content type, in the hero card, three columns, one treatment: gold icon, label, value underneath. Was a Key facts accordion; changed on back-end review because accordion items would mean wiring each field into a slice or re-keying it. See evolution/decisions.md."
+    },
+    {
+      "name": "Project collection",
+      "artifactFile": [
+        "canvas: project/gar-collection.dc.html  |  prototype: gar-collection.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:project-collection",
+      "status": "built",
+      "isNew": true,
+      "notes": "NEW. A named collection of research projects as its own page type. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Project result card",
+      "artifactFile": [
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:project-result",
+      "status": "built",
+      "isNew": true,
+      "notes": "NEW. Result card for a research project, carrying status, funding and collection chips plus course, subject area and deadline. Whole card is the link. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Course search",
+      "artifactFile": [
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:course-search",
+      "status": "built",
+      "isNew": false,
+      "notes": "Likely maps to Sitekit's search-and-results family, restyled. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Filter results",
+      "artifactFile": [
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:course-filters",
+      "status": "built",
+      "isNew": false,
+      "notes": "Four gold dropdowns plus applied-filter chips and Clear filters. Subject-area taxonomy is still undefined - see open-threads. Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Result count",
+      "artifactFile": [
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:course-results",
+      "status": "built",
+      "isNew": false,
+      "notes": "Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Pagination",
+      "artifactFile": [
+        "canvas: project/gar-finder.dc.html  |  prototype: gar-finder.html"
+      ],
+      "figmaNodeId": null,
+      "drupalName": "numiko:pager",
+      "status": "built",
+      "isNew": false,
+      "notes": "Comparison against the Sitekit master component matrix is UNVERIFIED in this snapshot - judged from the component's domain, not read from the file."
+    },
+    {
+      "name": "Clickable-hotspot annotation layer",
+      "artifactFile": [
+        "prototype: index.html (shell)"
+      ],
+      "figmaNodeId": null,
+      "drupalName": null,
+      "status": "built",
+      "isNew": true,
+      "notes": "NEW, and tooling rather than design. Marks every link that actually navigates with a magenta dashed outline plus a cursor badge on a disc. Magenta because Oxford's palette contains no pink, so it can never be mistaken for part of the design. Drawn with outline and a pseudo-element, so it occupies no layout space and cannot swallow a click. Icon-button toggle in the prototype chrome. Prototype only: the canvas boards are the design and stay unmarked. Strong candidate for the rollout skill."
+    }
+  ]
+}
